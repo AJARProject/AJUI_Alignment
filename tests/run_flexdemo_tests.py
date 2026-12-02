@@ -1,0 +1,289 @@
+"""Tests de la logique pure de FlexDemo hors 4D : exécute les VRAIS fichiers .4dm (FlexDemoState, FlexLayout,
+FlexEngine) avec mini4d (AJUI_flex) et un faux formulaire. Prérequis : un clone de AJUI_flex (variable
+AJUI_FLEX_DIR, par défaut ../AJUI_flex à côté du dépôt).
+mini4d est un garde-fou, pas 4D : ces tests ne disent rien du formulaire (form.4DForm), des commandes
+OBJECT SET ... ni du rendu réel dans 4D."""
+import os, sys, json, random
+HERE = os.path.dirname(os.path.abspath(__file__))
+FLEX = os.environ.get("AJUI_FLEX_DIR") or os.path.abspath(os.path.join(HERE, "..", "..", "AJUI_flex"))
+sys.path.insert(0, FLEX + "/tests")
+import mini4d as m
+
+SRC = HERE + "/../AJUI_Alignment/Project/Sources/Classes/"
+FSRC = FLEX + "/Project/Sources/Classes/"
+m.MULTIWORD.append("json stringify")
+m.EXTFN["json stringify"] = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+def load(path): return m.Interp(m.Klass(path))
+eng = load(FSRC + "FlexEngine.4dm"); lay = load(FSRC + "FlexLayout.4dm"); st = load(SRC + "FlexDemoState.4dm")
+m.CS["FlexEngine"] = m.ClassRef(eng); m.CS["FlexLayout"] = m.ClassRef(lay)
+m.CS["flex"] = {"FlexEngine": m.ClassRef(eng), "FlexLayout": m.ClassRef(lay)}
+m.CS["FlexDemoState"] = m.ClassRef(st)
+
+# ---- faux formulaire : coordonnées et visibilité des objets
+CONT = (640.0, 100.0, 1400.0, 640.0)   # left, top, right, bottom du conteneur
+form = {}; vis = {}
+def reset_form():
+    form.clear(); vis.clear()
+    form["fd_container"] = list(CONT); vis["fd_container"] = True
+    for i in range(1, 13):
+        form["fd_item_%d" % i] = [650.0, 110.0, 710.0, 140.0]; vis["fd_item_%d" % i] = True
+    form["fd_nested"] = [660.0, 120.0, 780.0, 240.0]; vis["fd_nested"] = True
+m.OUTCMDS["object get coordinates"] = lambda *a: form[a[1]]
+m.OUTCMDS["object get best size"] = lambda *a: [(form[a[1]][2] - form[a[1]][0]), (form[a[1]][3] - form[a[1]][1])]
+m.OUTCMDS["object get subform container size"] = lambda *a: [800, 600]
+m.EXTFN["object get visible"] = lambda star, n: vis[n]
+def setco(star, n, l, t, r, b): form[n] = [l, t, r, b]
+m.EXTFN["object set coordinates"] = setco
+
+fails = 0; checks = 0
+def check(cond, msg):
+    global fails, checks
+    checks += 1
+    if not cond:
+        fails += 1; print("ÉCHEC:", msg)
+def close(a, b, tol=1e-6): return abs(a - b) <= tol
+
+def new_state(): return st.new()
+def call(S, name, *args): return st.call(S, name.lower(), [float(a) if isinstance(a, (int, float)) and not isinstance(a, bool) else a for a in args])
+def menu_set(S, prop, value): call(S, "_menuSet", S[prop], value)
+def menu_val(S, prop): return call(S, "_menuValue", S[prop])
+def sync_visibility(S):
+    reset_form()
+    for i in range(1, 13): vis["fd_item_%d" % i] = call(S, "isVisible", float(i))
+    vis["fd_nested"] = call(S, "nestedVisible")
+def do_layout(S):
+    """Comme FlexDemo_refresh : visibilité, FlexLayout.new / apply. Rend (rects à plat, bounds)."""
+    sync_visibility(S)
+    fl = lay.new("fd_container", call(S, "layoutItems"), call(S, "containerStyle"))
+    rects = lay.call(fl, "apply", []) if call(S, "hasVisibleItems") else []   # même garde que FlexDemo_refresh
+    return rects, lay.call(fl, "bounds", [])
+C = {"left": CONT[0], "top": CONT[1], "width": CONT[2] - CONT[0], "height": CONT[3] - CONT[1]}
+def by_id(rects): return {r["id"]: r for r in rects}
+
+# ============ 1. Valeurs initiales ============
+S = new_state()
+sty = call(S, "containerStyle")
+check(sty == {"direction": "row", "wrap": "wrap", "justifyContent": "flex-start", "alignItems": "flex-start", "alignContent": "flex-start", "gap": 8.0, "padding": 10.0}, sty)
+d1 = call(S, "itemDescriptor", 1.0)
+check(d1 == {"name": "fd_item_1", "width": 60.0, "height": 30.0, "grow": 0.0, "shrink": 1.0}, d1)
+check(S["count"] == 7.0 and S["sel"] == 1.0 and S["sWidth"] == 60.0, "valeurs initiales de la sélection")
+check(S["mDirection"] == {"values": ["row", "row-reverse", "column", "column-reverse"], "index": 0.0}, S["mDirection"])
+check(S["mPreset"]["index"] == -1.0, "aucun exemple choisi au départ")
+names = call(S, "topNames")
+check(len(names) == 12 and names[0] == "fd_item_1" and names[11] == "fd_item_12", names)
+print("1. valeurs initiales")
+
+# ============ 2. change() : bornes, charger / enregistrer ============
+S = new_state()
+S["sel"] = 5.0; call(S, "change", "fd_sel")
+check(S["sWidth"] == 50.0 and S["sHeight"] == 30.0, "sel 5 charge l'item 5 (width 50)")
+S["sWidth"] = 140.0; S["sGrow"] = 2.0; S["sBasisOn"] = True; S["sBasisPct"] = True; S["sBasis"] = 30.0
+S["sMinAuto"] = True; S["sMaxW"] = 200.0; S["sMargin"] = 5.0; S["sOrder"] = -2.0; S["sHidden"] = False
+menu_set(S, "mAlignSelf", "center"); menu_set(S, "mMarginAuto", "left+right")
+call(S, "change", "fd_width")                       # n'importe quel contrôle d'item : enregistre
+d5 = call(S, "itemDescriptor", 5.0)
+want = {"name": "fd_item_5", "width": 140.0, "height": 30.0, "grow": 2.0, "shrink": 1.0, "basis": "30%", "minWidth": "auto", "maxWidth": 200.0,
+        "margin": {"top": 5.0, "right": "auto", "bottom": 5.0, "left": "auto"}, "order": -2.0, "alignSelf": "center"}
+check(d5 == want, d5)
+S["sel"] = 1.0; call(S, "change", "fd_sel")
+check(S["sWidth"] == 60.0 and S["sGrow"] == 0.0 and S["sMinAuto"] is False, "retour sur l'item 1 : valeurs intactes")
+S["sel"] = 5.0; call(S, "change", "fd_sel")
+check(S["sWidth"] == 140.0 and S["sBasisPct"] is True and menu_val(S, "mAlignSelf") == "center" and menu_val(S, "mMarginAuto") == "left+right", "item 5 rechargé")
+S["sel"] = 99.0; call(S, "change", "fd_sel"); check(S["sel"] == 12.0, "sel borné à 12")
+S["sel"] = -4.0; call(S, "change", "fd_sel"); check(S["sel"] == 1.0, "sel borné à 1")
+S["count"] = 3.0; S["sel"] = 9.0; call(S, "change", "fd_sel"); S["count"] = 3.0; call(S, "change", "fd_count")
+check(S["sel"] == 3.0, "réduire count ramène sel dans les items visibles")
+for _ in range(20): call(S, "change", "fd_add")
+check(S["count"] == 12.0, "+ item borné à 12")
+for _ in range(20): call(S, "change", "fd_remove")
+check(S["count"] == 1.0 and S["sel"] == 1.0, "− item borné à 1")
+S["count"] = 0.4; call(S, "change", "fd_count"); check(S["count"] == 1.0, "count arrondi et borné")
+S["gap"] = 33.0; S["nested"] = True; call(S, "change", "fd_reset")
+check(S["gap"] == 8.0 and S["nested"] is False and S["count"] == 7.0 and S["mPreset"]["index"] == -1.0, "réinitialiser")
+check(call(S, "itemDescriptor", 5.0) == {"name": "fd_item_5", "width": 50.0, "height": 30.0, "grow": 0.0, "shrink": 1.0}, "réinitialiser efface aussi les items")
+print("2. change(), bornes, charger / enregistrer, réinitialiser")
+
+# ============ 3. Descripteurs et style ============
+S = new_state()
+S["splitGaps"] = True; S["rowGap"] = 3.0; S["columnGap"] = 20.0; S["padAsym"] = True; S["padding"] = 4.0
+sty = call(S, "containerStyle")
+check("gap" not in sty and sty["rowGap"] == 3.0 and sty["columnGap"] == 20.0, sty)
+check(sty["padding"] == {"top": 4.0, "right": 4.0, "bottom": 4.0, "left": 12.0}, sty["padding"])
+g = call(S, "effectiveGaps"); check(g == {"row": 3.0, "column": 20.0}, g)
+S["splitGaps"] = False; check(call(S, "effectiveGaps") == {"row": 8.0, "column": 8.0}, "gap unique")
+for opt, left_auto in (("left", ("left",)), ("right", ("right",)), ("top", ("top",)), ("bottom", ("bottom",)), ("top+bottom", ("top", "bottom"))):
+    S["items"][0]["marginAuto"] = opt
+    mg = call(S, "itemDescriptor", 1.0)["margin"]
+    check({k for k, v in mg.items() if v == "auto"} == set(left_auto) and all(v in ("auto", 0.0) for v in mg.values()), (opt, mg))
+S["items"][0]["marginAuto"] = "none"; S["items"][0]["margin"] = 7.0
+check(call(S, "itemDescriptor", 1.0)["margin"] == 7.0, "margin fixe : nombre")
+S["items"][0]["minW"] = 40.0; check(call(S, "itemDescriptor", 1.0)["minWidth"] == 40.0, "minWidth")
+S["items"][0]["basisOn"] = True; S["items"][0]["basisPct"] = False; S["items"][0]["basis"] = 90.0
+check(call(S, "itemDescriptor", 1.0)["basis"] == 90.0, "basis px")
+# imbrication
+S = new_state(); S["nested"] = True; S["nestGrow"] = True; menu_set(S, "mNestDir", "row")
+tree = call(S, "layoutItems"); names = call(S, "topNames")
+check(len(tree) == 10 and len(names) == 10, (len(tree), len(names)))
+nd = tree[3]
+check(nd["name"] == "fd_nested" and [c["name"] for c in nd["children"]] == ["fd_item_4", "fd_item_5", "fd_item_6"], nd)
+check(nd["style"]["direction"] == "row" and nd["grow"] == 1.0 and names[3] == "fd_nested" and names[4] == "fd_item_7", (nd["style"], names))
+S["nestGrow"] = False; check("grow" not in call(S, "layoutItems")[3], "nestGrow décoché")
+print("3. style, descripteurs, marges auto, imbrication")
+
+# ============ 4. Visibilité ============
+S = new_state(); S["count"] = 5.0; S["items"][1]["hidden"] = True
+check([call(S, "isVisible", float(i)) for i in range(1, 8)] == [True, False, True, True, True, False, False], "visibilité")
+S["nested"] = True; check(call(S, "nestedVisible") is True, "sous-conteneur visible (item 4 et 5)")
+S["count"] = 3.0; check(call(S, "nestedVisible") is False, "sous-conteneur vide : masqué")
+S = new_state(); S["count"] = 1.0; S["items"][0]["hidden"] = True
+check(call(S, "hasVisibleItems") is False, "aucun item visible : pas d'apply")
+S["nested"] = True; S["count"] = 6.0
+for i in range(12): S["items"][i]["hidden"] = True
+S["items"][4]["hidden"] = False
+check(call(S, "hasVisibleItems") is True and call(S, "nestedVisible") is True, "seul un enfant du sous-conteneur est visible")
+S["items"][4]["hidden"] = True; check(call(S, "hasVisibleItems") is False, "plus rien de visible")
+# constat sur AJUI_flex : moteur appelé avec une collection vide, wrap + alignContent space-around
+try:
+    eng.call(eng.new(), "layout", [m.from_json({"left": 0, "top": 0, "width": 500, "height": 300}), m.from_json({"wrap": "wrap", "alignContent": "space-around"}), []])
+    check(False, "constat attendu : division par zéro avec FlexEngine et une collection vide")
+except m.FourDError:
+    pass
+print("4. visibilité (+ garde contre la collection vide)")
+
+# ============ 5. Mise en page via FlexLayout (valeurs attendues calculées à la main) ============
+S = new_state(); S["count"] = 4.0; S["gap"] = 8.0; S["padding"] = 10.0
+menu_set(S, "mWrap", "nowrap")
+rects, b = do_layout(S); R = by_id(rects)
+check(b == C, b)
+x = C["left"] + 10
+ok = True
+for i, w in zip(range(1, 5), (60, 90, 70, 110)):
+    r = R["fd_item_%d" % i]; ok = ok and close(r["left"], x) and close(r["width"], w) and close(r["top"], C["top"] + 10)
+    x += w + 8
+check(ok, "row nowrap flex-start : items côte à côte séparés de 8 px")
+check("fd_item_5" not in R and "fd_item_12" not in R, "les items masqués ne sont pas placés")
+menu_set(S, "mJustify", "flex-end"); rects, _ = do_layout(S); R = by_id(rects)
+check(close(R["fd_item_4"]["left"] + R["fd_item_4"]["width"], C["left"] + C["width"] - 10), "flex-end : dernier item collé au padding droit")
+menu_set(S, "mJustify", "center"); menu_set(S, "mAlignItems", "center"); rects, _ = do_layout(S); R = by_id(rects)
+tot = 60 + 90 + 70 + 110 + 3 * 8
+check(close(R["fd_item_1"]["left"], C["left"] + 10 + (C["width"] - 20 - tot) / 2), "center : groupe centré")
+check(close(R["fd_item_1"]["top"] + 15, C["top"] + C["height"] / 2), "alignItems center : centré verticalement")
+menu_set(S, "mJustify", "space-between"); menu_set(S, "mAlignItems", "stretch"); rects, _ = do_layout(S); R = by_id(rects)
+check(close(R["fd_item_1"]["left"], C["left"] + 10) and close(R["fd_item_4"]["left"] + 110, C["left"] + C["width"] - 10), "space-between : extrémités")
+check(close(R["fd_item_2"]["height"], C["height"] - 20), "stretch : hauteur du conteneur moins padding")
+# grow 1:2:1, basis 0
+S = new_state(); call(S, "preset", 3.0); rects, _ = do_layout(S); R = by_id(rects)
+inner = C["width"] - 20 - 16
+check(close(R["fd_item_1"]["width"], inner / 4) and close(R["fd_item_2"]["width"], inner / 2) and close(R["fd_item_3"]["width"], inner / 4), "exemple 1:2:1")
+# margin auto
+S = new_state(); call(S, "preset", 0.0); rects, _ = do_layout(S); R = by_id(rects)
+check(close(R["fd_item_5"]["left"] + R["fd_item_5"]["width"], C["left"] + C["width"] - 6), "marge auto à gauche : le dernier item est poussé à droite")
+# order
+S = new_state(); call(S, "preset", 5.0); rects, _ = do_layout(S); R = by_id(rects)
+check(R["fd_item_7"]["left"] < R["fd_item_6"]["left"] < R["fd_item_5"]["left"] < R["fd_item_1"]["left"], "order négatif : 7, 6, 5 puis les autres")
+# pourcentages
+S = new_state(); call(S, "preset", 6.0); rects, _ = do_layout(S); R = by_id(rects)
+inner = C["width"] - 20 - 10
+check(close(R["fd_item_1"]["width"], inner * 0.3) and close(R["fd_item_2"]["width"], inner * 0.7), "basis 30 % / 70 %")
+# imbrication : le sous-conteneur reçoit son rect, les enfants sont dedans
+S = new_state(); call(S, "preset", 7.0); rects, _ = do_layout(S); R = by_id(rects)
+n = R["fd_nested"]
+inside = all(n["left"] - 1e-6 <= R["fd_item_%d" % i]["left"] and R["fd_item_%d" % i]["left"] + R["fd_item_%d" % i]["width"] <= n["left"] + n["width"] + 1e-6 for i in (4, 5, 6))
+check(inside and form["fd_nested"][0] == round(n["left"]), "imbrication : enfants dans le sous-conteneur, rect appliqué à fd_nested")
+check(R["fd_item_4"]["top"] < R["fd_item_5"]["top"] < R["fd_item_6"]["top"], "sous-conteneur en colonne")
+print("5. mise en page FlexLayout (valeurs attendues à la main)")
+
+# ============ 6. Annotations ============
+def band_ok(bd, r): return r["left"] < bd["right"] and bd["left"] < r["left"] + r["width"] and r["top"] < bd["bottom"] and bd["top"] < r["top"] + r["height"]
+S = new_state(); S["count"] = 4.0; menu_set(S, "mWrap", "nowrap"); S["gap"] = 12.0
+rects, b = do_layout(S); A = call(S, "annotations", b, rects); R = by_id(rects)
+gm = A["gapsMain"]
+check(len(gm) == 3 and all(close(g["right"] - g["left"], 12.0) for g in gm), gm)
+check(all(close(gm[k]["left"], R["fd_item_%d" % (k + 1)]["left"] + R["fd_item_%d" % (k + 1)]["width"]) for k in range(3)), "bandes de gap collées à la fin de chaque item")
+check(A["gapsCross"] == [], "nowrap : pas de bande entre lignes")
+menu_set(S, "mJustify", "space-between"); rects, b = do_layout(S); A = call(S, "annotations", b, rects); R = by_id(rects)
+check(R["fd_item_2"]["left"] - (R["fd_item_1"]["left"] + R["fd_item_1"]["width"]) > 100, "space-between : espace réel largement supérieur au gap")
+check(len(A["gapsMain"]) == 3 and all(close(g["right"] - g["left"], 12.0) for g in A["gapsMain"]), "la bande ne montre que le gap, pas l'espace de justifyContent")
+menu_set(S, "mJustify", "flex-start"); rects, b = do_layout(S); A = call(S, "annotations", b, rects)
+check(A["padding"] == {"left": 650.0, "top": 110.0, "right": 1390.0, "bottom": 630.0}, A["padding"])
+check(A["axisMain"]["line"] == {"left": 640.0, "top": 92.0, "right": 1400.0, "bottom": 92.0}, A["axisMain"])
+check(A["axisCross"]["line"] == {"left": 632.0, "top": 100.0, "right": 632.0, "bottom": 640.0}, A["axisCross"])
+# axes et flèches pour les 8 combinaisons direction × wrap-reverse
+glyph = {("row", False): ("►", "▼"), ("row-reverse", False): ("◄", "▼"), ("column", False): ("▼", "►"), ("column-reverse", False): ("▲", "►"),
+         ("row", True): ("►", "▲"), ("row-reverse", True): ("◄", "▲"), ("column", True): ("▼", "◄"), ("column-reverse", True): ("▲", "◄")}
+for (d, wr), (gm_, gc_) in glyph.items():
+    S = new_state(); menu_set(S, "mDirection", d); menu_set(S, "mWrap", "wrap-reverse" if wr else "wrap")
+    rects, b = do_layout(S); A = call(S, "annotations", b, rects); L = call(S, "labels", rects)
+    check(A["axisMain"]["arrow"]["text"] == gm_ and A["axisCross"]["arrow"]["text"] == gc_, (d, wr, A["axisMain"]["arrow"]["text"], A["axisCross"]["arrow"]["text"]))
+    check(L["arrMain"] == gm_ and L["arrCross"] == gc_, "libellés des flèches")
+    horiz = d.startswith("row")
+    ml = A["axisMain"]["line"]; cl = A["axisCross"]["line"]
+    check((ml["top"] == ml["bottom"]) == horiz and (cl["left"] == cl["right"]) == horiz, "axe principal horizontal ssi row")
+# libellés des axes
+S = new_state(); menu_set(S, "mDirection", "column-reverse"); menu_set(S, "mWrap", "wrap-reverse")
+L = call(S, "labels", []); check(L["axMain"] == "Axe principal (column-reverse) : bas → haut" and L["axCross"] == "Axe transversal : droite → gauche", (L["axMain"], L["axCross"]))
+# wrap : plusieurs lignes, bandes de gap entre lignes
+S = new_state(); S["count"] = 12.0; S["splitGaps"] = True; S["rowGap"] = 14.0; S["columnGap"] = 6.0
+for i in range(12): S["items"][i]["width"] = 150.0
+rects, b = do_layout(S); R = by_id(rects); A = call(S, "annotations", b, rects)
+tops = sorted({round(R["fd_item_%d" % i]["top"], 3) for i in range(1, 13)})
+check(len(tops) >= 3, ("lignes", tops))
+check(len(A["gapsCross"]) == len(tops) - 1 and all(close(g["bottom"] - g["top"], 14.0) for g in A["gapsCross"]), A["gapsCross"])
+check(all(close(g["right"] - g["left"], 6.0) for g in A["gapsMain"]), "bandes de colonnes = columnGap")
+nb_per_line = [sum(1 for i in range(1, 13) if round(R["fd_item_%d" % i]["top"], 3) == t) for t in tops]
+check(len(A["gapsMain"]) == sum(n - 1 for n in nb_per_line), (len(A["gapsMain"]), nb_per_line))
+# column : rowGap sépare les items sur l'axe principal
+S = new_state(); S["count"] = 3.0; menu_set(S, "mDirection", "column"); menu_set(S, "mWrap", "nowrap"); S["splitGaps"] = True; S["rowGap"] = 9.0; S["columnGap"] = 30.0
+rects, b = do_layout(S); A = call(S, "annotations", b, rects)
+check(len(A["gapsMain"]) == 2 and all(close(g["bottom"] - g["top"], 9.0) for g in A["gapsMain"]), A["gapsMain"])
+# aucun gap : aucune bande ; padding asymétrique
+S = new_state(); S["gap"] = 0.0; S["padAsym"] = True; S["padding"] = 5.0; menu_set(S, "mWrap", "nowrap")
+rects, b = do_layout(S); A = call(S, "annotations", b, rects)
+check(A["gapsMain"] == [] and A["padding"]["left"] == 640.0 + 15 and A["padding"]["right"] == 1400.0 - 5, "gap 0 : pas de bande ; padding gauche × 3")
+print("6. annotations (axes, flèches, bandes de gap, padding)")
+
+# ============ 7. Exemples prédéfinis et état aléatoire : invariants ============
+for n in range(8):
+    S = new_state(); call(S, "preset", float(n)); rects, b = do_layout(S); A = call(S, "annotations", b, rects)
+    check(len(rects) >= 1 and S["mPreset"]["index"] == -1.0, "preset %d se calcule" % n)
+rnd = random.Random(1202)
+MENUS = {"mDirection": 4, "mWrap": 3, "mJustify": 6, "mAlignItems": 5, "mAlignContent": 7, "mNestDir": 4}
+overlaps = 0; N = 600
+for t in range(N):
+    S = new_state()
+    for k, nv in MENUS.items(): S[k]["index"] = float(rnd.randrange(nv))
+    S["count"] = float(rnd.randint(1, 12)); S["gap"] = float(rnd.randint(0, 30)); S["splitGaps"] = rnd.random() < 0.5
+    S["rowGap"] = float(rnd.randint(0, 30)); S["columnGap"] = float(rnd.randint(0, 30)); S["padding"] = float(rnd.randint(0, 25))
+    S["padAsym"] = rnd.random() < 0.3; S["nested"] = rnd.random() < 0.4; S["nestGrow"] = rnd.random() < 0.5
+    for i in range(12):
+        it = S["items"][i]
+        it["width"] = float(rnd.randint(20, 220)); it["height"] = float(rnd.randint(20, 100))
+        it["grow"] = float(rnd.choice([0, 0, 1, 2])); it["shrink"] = float(rnd.choice([0, 1, 1, 2]))
+        it["basisOn"] = rnd.random() < 0.2; it["basis"] = float(rnd.randint(0, 200))
+        it["minW"] = float(rnd.choice([0, 0, 30])); it["maxW"] = float(rnd.choice([0, 0, 150, 250]))
+        it["margin"] = float(rnd.choice([0, 0, 4, 10])); it["order"] = float(rnd.choice([0, 0, 0, -1, 1]))
+        it["hidden"] = rnd.random() < 0.1
+        it["alignSelf"] = rnd.choice(["auto", "auto", "stretch", "flex-start", "flex-end", "center"])
+        it["marginAuto"] = rnd.choice(["none", "none", "none", "left", "right", "top", "bottom"])
+    try:
+        rects, b = do_layout(S); A = call(S, "annotations", b, rects); L = call(S, "labels", rects)
+    except m.FourDError as e:
+        import json as _j
+        print("état en cause :", _j.dumps({k: S[k] for k in ("count","gap","rowGap","columnGap","padding","splitGaps","padAsym","nested","nestGrow","mDirection","mWrap","mJustify","mAlignItems","mAlignContent","mNestDir")}, ensure_ascii=False))
+        print("items :", _j.dumps(S["items"][:int(S["count"])]))
+        check(False, "état aléatoire %d : erreur mini4d %s" % (t, e)); continue
+    R = by_id(rects); topn = call(S, "topNames")
+    tops_r = [R[n] for n in topn if n in R]
+    check(len(A["gapsMain"]) <= 11 and len(A["gapsCross"]) <= 11, "pool d'objets suffisant (%d, %d)" % (len(A["gapsMain"]), len(A["gapsCross"])))
+    for bd in A["gapsMain"]:
+        if any(band_ok(bd, r) for r in tops_r):
+            overlaps += 1
+    visible_leaf = [i for i in range(1, 13) if call(S, "isVisible", float(i))]
+    check(all(("fd_item_%d" % i) in R for i in visible_leaf), "tous les items visibles sont placés")
+    check(all(("fd_item_%d" % i) not in R for i in range(1, 13) if i not in visible_leaf), "aucun item masqué n'est placé")
+    check(isinstance(L["styleJson"], str) and L["itemJson"].startswith("fd_item_1 :"), "textes d'information")
+print("7. 8 exemples + %d états aléatoires : bandes de gap sur un item = %d" % (N, overlaps))
+check(overlaps == 0, "des bandes de gap recouvrent un item (%d)" % overlaps)
+
+print("\n%d contrôles, %d échec(s)" % (checks, fails))
+sys.exit(1 if fails else 0)
