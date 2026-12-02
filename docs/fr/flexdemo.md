@@ -1,0 +1,161 @@
+# FlexDemo — démonstration interactive de AJUI_flex
+
+[← README](../../README.fr.md)
+
+`FlexDemo` est un formulaire de test et de démonstration : un conteneur, jusqu'à 12 items colorés et numérotés, des
+contrôles pour chaque fonction de [AJUI_flex](https://github.com/minzirillo/AJUI_flex) et des annotations visuelles
+(axes, gap, padding). La mise en page est recalculée à chaque changement de contrôle et à `On Resize`, avec
+`cs.flex.FlexLayout`.
+
+> **État : non exécuté dans 4D.** Le code et le formulaire ont été écrits sans pouvoir ouvrir 4D. La logique pure
+> est testée hors 4D (voir [Tests](#tests)) ; le formulaire (`form.4DForm`), les commandes `OBJECT SET …` et le rendu
+> ne le sont pas. Voir [Risques connus](#risques-connus).
+
+## Lancer
+
+Dans 4D v21, avec AJUI_flex déclaré dans `dependencies.json` (c'est déjà le cas) :
+
+```4d
+FlexDemo   // méthode projet partagée : nouveau process, fenêtre, DIALOG
+```
+
+| Fichier | Rôle |
+|---|---|
+| `Methods/FlexDemo.4dm` | lance le formulaire (même schéma que `launch_flexboxFormTest`) |
+| `Forms/FlexDemo/form.4DForm` + `method.4dm` | le formulaire ; la méthode formulaire appelle `FlexDemo_refresh` sur `On Load` et `On Resize` |
+| `Methods/FlexDemo_onControl.4dm` | méthode commune des contrôles : `Form.change(nom)` puis `FlexDemo_refresh` |
+| `Methods/FlexDemo_refresh.4dm` | visibilité, `FlexLayout.new` + `apply`, cadre de sélection, annotations, textes |
+| `Methods/FlexDemo_place.4dm` | place ou masque un objet avec un rectangle `{left; top; right; bottom}` |
+| `Classes/FlexDemoState.4dm` | **état du formulaire et logique pure** (aucune commande de formulaire) |
+| `tools/gen_flexdemo_form.py` | génère `form.4DForm` (BOM UTF-8, tabulations) |
+| `tools/check_flexdemo_form.py` | vérifie hors 4D la cohérence formulaire ↔ code |
+| `tests/run_flexdemo_tests.py` | tests de la logique pure (mini4d) |
+
+`DIALOG("FlexDemo"; cs.FlexDemoState.new())` : `Form` est donc une instance de `cs.FlexDemoState`. Les contrôles sont
+liés à ses propriétés (`Form.gap`, `Form.mDirection`…), il n'y a aucune variable globale ni de process.
+
+## Disposition
+
+- **Colonne de gauche** : réglages du conteneur, nombre d'items, boutons, exemples, affichage.
+- **Colonne du milieu** : réglages de l'item sélectionné (curseur `sel`), imbrication.
+- **Zone de droite** : légende (axes, gap, padding), rectangle conteneur redimensionnable, items, puis deux zones
+  de texte avec les valeurs réellement données à AJUI_flex (`style` du conteneur et descripteur de l'item sélectionné,
+  avec son rect calculé).
+
+Les menus déroulants sont des menus « objet » (`{values; index}`, voir `docs/FormObjects/dropdownList_Overview.md`) ;
+les curseurs sont des objets `ruler` avec `continuousExecution` (la mise en page suit le curseur).
+
+## Fonctionnalité → contrôle → propriété AJUI_flex
+
+### Conteneur (`style`)
+
+| Fonctionnalité | Contrôle | Propriété | Valeurs |
+|---|---|---|---|
+| Direction | menu `direction` | `direction` | `row`, `row-reverse`, `column`, `column-reverse` |
+| Retour à la ligne | menu `wrap` | `wrap` | `nowrap`, `wrap`, `wrap-reverse` |
+| Répartition axe principal | menu `justifyContent` | `justifyContent` | `flex-start`, `flex-end`, `center`, `space-between`, `space-around`, `space-evenly` |
+| Alignement axe transversal | menu `alignItems` | `alignItems` | `stretch`, `flex-start`, `flex-end`, `center`, `baseline` (se comporte comme `flex-start`) |
+| Répartition des lignes | menu `alignContent` | `alignContent` | `stretch`, `flex-start`, `flex-end`, `center`, `space-between`, `space-around`, `space-evenly` (utile avec `wrap`) |
+| Espace entre items | curseur `gap` | `gap` | 0 à 60 px |
+| Espaces séparés | case `rowGap / columnGap séparés` + curseurs `rowGap`, `columnGap` | `rowGap`, `columnGap` (priment sur `gap`) | 0 à 60 px |
+| Padding | curseur `padding` | `padding` (nombre) | 0 à 60 px |
+| Padding en objet | case `padding gauche × 3` | `padding: {top; right; bottom; left}` | `left` = 3 × padding |
+
+### Items (descripteur de l'item sélectionné)
+
+Le curseur `sel` choisit l'item 1 à 12 (cadre rose). Les réglages sont enregistrés par item.
+
+| Fonctionnalité | Contrôle | Propriété | Valeurs |
+|---|---|---|---|
+| Taille naturelle | curseurs `width`, `height` | `width`, `height` | 20 à 250 / 20 à 120 px |
+| Croissance | curseur `grow` | `grow` | 0 à 5 |
+| Rétrécissement | curseur `shrink` | `shrink` | 0 à 5 |
+| Base | case `basis défini`, curseur `basis`, case `basis en %` | `basis` | absent (= `auto`), nombre, ou `"NN%"` |
+| Taille minimale | curseur `minW`, case `minWidth : auto` | `minWidth` | 0 (non défini) à 300, ou `"auto"` |
+| Taille maximale | curseur `maxW` | `maxWidth` | 0 (aucun) à 400 |
+| Marge | curseur `margin` | `margin` (nombre) | 0 à 40 px, quatre côtés |
+| Marge auto | menu `margin auto` | `margin: {…: "auto"}` | `left`, `right`, `top`, `bottom`, `left+right`, `top+bottom` (les autres côtés gardent `margin`) |
+| Ordre | curseur `order` | `order` | −3 à 3 |
+| Alignement propre | menu `alignSelf` | `alignSelf` | `auto`, `stretch`, `flex-start`, `flex-end`, `center`, `baseline` |
+| Objet masqué | case `masquer l'item` | `OBJECT SET VISIBLE` ; AJUI_flex ignore les objets invisibles | |
+| Nombre d'items | curseur `count`, boutons `+ item` / `− item` | visibilité des items 1 à `count` | 1 à 12 |
+
+### Imbrication
+
+| Fonctionnalité | Contrôle | Propriété | Valeurs |
+|---|---|---|---|
+| Conteneur imbriqué | case `items 4 à 6 dans un sous-conteneur` | descripteur `{name: "fd_nested"; style; children}` ; le rectangle `fd_nested` reçoit le rect calculé | |
+| Direction du sous-conteneur | menu `direction` (imbrication) | `style.direction` du sous-conteneur | (`gap` 4, `padding` 6, `alignItems: flex-start` fixes) |
+| `grow` du sous-conteneur | case `sous-conteneur grow : 1` | `grow` | 0 ou 1 |
+
+### Boutons et exemples
+
+`+ item`, `− item` : nombre d'items. `Réinitialiser` : toutes les valeurs initiales. Menu **Exemples prédéfinis** (remplace
+tous les réglages) : barre d'outils avec marge auto, grille avec retour à la ligne, colonne centrée, proportions 1:2:1
+(`grow` + `basis: 0`), rétrécissement (`shrink`), `order`, pourcentages (`basis: "30%"` / `"70%"`), imbrication.
+
+## Annotations (case `Annotations`)
+
+Objets de formulaire standard, repositionnés par `OBJECT SET COORDINATES` / `OBJECT SET VISIBLE`
+(`FlexDemo_refresh`, calculs dans `FlexDemoState.annotations()`) :
+
+- **Axes** : deux lignes épaisses le long des bords du conteneur (bleu = axe principal, orange = axe transversal), avec
+  une pointe de flèche (texte ► ◄ ▼ ▲) au bout, et deux libellés qui disent le sens (par exemple
+  « Axe principal (column-reverse) : bas → haut »). Les axes suivent `direction` et `wrap-reverse`.
+- **gap** : bandes rouges entre deux items consécutifs d'une même ligne (largeur = gap de l'axe principal), et entre
+  deux lignes (gap transversal). Avec `justify-content: space-between`, la bande ne montre que le gap, pas l'espace
+  ajouté par la répartition.
+- **padding** : cadre vert en pointillé = zone intérieure du conteneur (conteneur moins padding).
+- **Item sélectionné** : cadre rose.
+
+Limites des annotations (approximation volontaire) :
+- Seuls les éléments du premier niveau sont annotés (pas les enfants du sous-conteneur).
+- Les marges (`margin`, `auto`) ne sont pas décomptées : un item à marge décale la bande.
+- Les lignes sont reconstituées par recouvrement transversal. La bande **entre lignes** est mesurée entre les items,
+  pas entre les cases de ligne : elle est exacte avec `alignContent: flex-start`, indicative sinon. Deux items
+  d'une même ligne avec des `alignSelf` opposés qui ne se recouvrent plus peuvent être pris pour deux lignes.
+
+## Tests
+
+```
+AJUI_FLEX_DIR=../AJUI_flex python3 tests/run_flexdemo_tests.py
+python3 tools/check_flexdemo_form.py
+```
+
+`run_flexdemo_tests.py` exécute les **vrais fichiers** `FlexDemoState.4dm`, `FlexLayout.4dm` et `FlexEngine.4dm` avec
+mini4d, sur un faux formulaire. Il couvre : valeurs initiales, `change()` (bornes, charger / enregistrer l'item,
++/−, réinitialiser), fabrication du style et des descripteurs (basis %, `auto`, marges auto, `order`, `alignSelf`,
+imbrication), visibilité, positions calculées à la main (flex-start/end/center/space-between/stretch, grow 1:2:1,
+marge auto, `order`, pourcentages, imbrication), annotations (8 combinaisons direction × `wrap-reverse` pour les
+flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, padding), et 600 états aléatoires
+(aucune bande de gap ne recouvre un item, tous les items visibles sont placés).
+
+**Non testé** : le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
+`OBJECT SET COORDINATES`), la liaison des contrôles aux propriétés de `Form`, les événements réellement reçus
+(`On Data Change` des curseurs et menus), le rendu (couleurs, polices, ordre des couches), `FlexDemo` (nouveau process).
+`tools/check_flexdemo_form.py` ne vérifie que la cohérence formulaire ↔ code.
+
+## Risques connus
+
+À vérifier en premier à l'ouverture dans 4D :
+1. **Menus déroulants** (`type: dropdown`, `dataSourceTypeHint: object`) : la doc décrit le principe
+   (`{values; index}`) mais ne donne pas d'exemple JSON complet ; une propriété de format (`textFormat`) pourrait
+   être attendue. Si les menus sont vides ou refusés : les recréer dans l'éditeur de formulaire avec les mêmes liaisons
+   (`Form.mDirection`…).
+2. **Curseurs** (`type: ruler`, `dataSourceTypeHint: number`, `continuousExecution`) : si la mise en page ne suit pas
+   le curseur en continu, elle suit au relâchement (`On Clicked` est aussi écouté).
+3. **Ordre des couches** : le conteneur doit être sous les items ; le formulaire s'appuie sur l'ordre des objets dans le
+   JSON. Si le conteneur masque les items, le remettre à l'arrière dans l'éditeur.
+4. **Rafraîchissement des zones de texte** liées à `Form.lbl.*` après un clic (comme `zz_testUpdateGUI_Info`, qui n'était
+   rafraîchi qu'au redimensionnement).
+5. **Nom `FlexDemo`** : AJUI_flex contient déjà un formulaire `FlexDemo` (et la méthode `FlexLayout_demo`). Ici le
+   formulaire et la méthode sont ceux du projet AJUI_Alignment ; en cas de collision de noms dans le projet hôte,
+   renommer ceux-ci.
+6. **Syntaxe 4D jamais compilée** : classes `FlexDemoState`, méthodes `FlexDemo*`.
+7. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
+
+## Constat sur AJUI_flex
+
+`FlexEngine.layout()` appelé avec une collection d'items vide, `wrap: "wrap"` et `alignContent: "space-around"`
+déclenche une division par zéro (reproduit avec mini4d). FlexDemo évite le cas (`FlexDemoState.hasVisibleItems()`,
+pas d'`apply()` quand tous les items sont masqués). AJUI_flex n'a pas été modifié.

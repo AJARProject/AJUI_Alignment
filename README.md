@@ -132,6 +132,8 @@ In 4D: run the shared method `AlignmentTests_run` (pure checks of `AlignmentMode
 `{total; failed; failures}`). It has **not been run in 4D yet**. For a visual check, run
 `launch_flexboxFormTest` and resize the window.
 
+**FlexDemo**: an interactive demo form for AJUI_flex (sliders, menus, axis / gap / padding annotations). Run the shared method `FlexDemo`; tests: `python3 tests/run_flexdemo_tests.py`. Not run in 4D yet. See [FlexDemo](docs/fr/flexdemo.md) (French).
+
 ## Compatibility
 
 - Target: **4D v21**, project mode (`compatibilityVersion` 2000, as AJUI_flex; 4D may rewrite it when the

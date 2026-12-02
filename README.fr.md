@@ -133,6 +133,8 @@ Dans 4D : lancer la méthode partagée `AlignmentTests_run` (contrôles purs d'`
 `{total; failed; failures}`). Elle n'a **pas encore été exécutée dans 4D**. Pour un contrôle visuel :
 `launch_flexboxFormTest`, puis redimensionner la fenêtre.
 
+**FlexDemo** : formulaire de démonstration interactive de AJUI_flex (curseurs, menus, annotations des axes, du gap et du padding). Lancer la méthode partagée `FlexDemo` ; tests : `python3 tests/run_flexdemo_tests.py`. Pas encore exécuté dans 4D. Voir [FlexDemo](docs/fr/flexdemo.md).
+
 ## Compatibilité
 
 - Cible : **4D v21**, mode projet (`compatibilityVersion` 2000, comme AJUI_flex ; 4D peut le réécrire à
