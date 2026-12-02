@@ -285,5 +285,32 @@ for t in range(N):
 print("7. 8 exemples + %d états aléatoires : bandes de gap sur un item = %d" % (N, overlaps))
 check(overlaps == 0, "des bandes de gap recouvrent un item (%d)" % overlaps)
 
+# 8. menus.json (menu « Démo » déclaratif) et filet de sécurité du formulaire -----------------------------
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "AJUI_Alignment", "Project", "Sources")
+raw = open(os.path.join(ROOT, "menus.json"), "rb").read()
+check(raw.startswith(b"\xef\xbb\xbf"), "menus.json garde son BOM")
+mj = json.loads(raw.decode("utf-8-sig"))
+byl = {mm["link"]: mm for mm in mj["menus"]}
+check([i["link"] for i in mj["bars"][0]["items"]] == [32001, 32002, 32004, 32003], "barre : Fichier, Édition, Démo, Mode")
+check(byl[32004]["title"] == "Démo" and [(i["title"], i["method"]) for i in byl[32004]["items"]] ==
+      [("FlexDemo", "FlexDemo"), ("Formulaire de test", "launch_flexboxFormTest")], "menu Démo : entrées et méthodes")
+check(byl[32001]["items"][0] == {"title": "FlexDemo", "method": "FlexDemo"} and byl[32001]["items"][-1].get("action") == "quit", "Fichier : FlexDemo ajouté, Quitter conservé")
+check([i.get("action") for i in byl[32003]["items"]] == ["design"] and len(byl[32002]["items"]) == 9, "Édition et Mode intacts")
+frm = json.load(open(os.path.join(ROOT, "Forms", "FlexDemo", "form.4DForm"), encoding="utf-8-sig"))
+def _find(o, k):
+    if isinstance(o, dict):
+        if k in o: return o[k]
+        for v in o.values():
+            r = _find(v, k)
+            if r is not None: return r
+    elif isinstance(o, list):
+        for v in o:
+            r = _find(v, k)
+            if r is not None: return r
+rl = _find(frm, "fd_relaunch")
+check(rl is not None and rl["type"] == "button" and rl["method"] == "FlexDemo_onControl" and rl["shortcutAccel"] is True, "bouton fd_relaunch + raccourci")
+check('objectName="fd_relaunch"' in open(os.path.join(ROOT, "Methods", "FlexDemo_onControl.4dm"), encoding="utf-8").read(), "FlexDemo_onControl traite fd_relaunch")
+print("8. menus.json et bouton de relance : OK" if not fails else "8. ECHEC")
+
 print("\n%d contrôles, %d échec(s)" % (checks, fails))
 sys.exit(1 if fails else 0)

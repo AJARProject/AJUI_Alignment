@@ -76,6 +76,9 @@ label("sec_display", "AFFICHAGE", A, 506, 280, bold=True, color="#1565C0")
 check("fd_annot", "annot", "Annotations (axes, gap, padding)", A, 528, 280, "Affiche ou masque les axes, les bandes de gap et le cadre de padding")
 label("hlp_1", "Redimensionne la fenêtre : la mise en page est recalculée (On Resize).", A, 560, 290, 30, size=11, color="#666666")
 
+button("fd_relaunch", "Ouvrir une autre fenêtre FlexDemo", A, 600, 288, "Relance FlexDemo dans un nouveau process (aussi : menu Démo > FlexDemo, Cmd/Ctrl+N dans ce formulaire)")
+objs["fd_relaunch"].update(shortcutAccel=True, shortcutKey="n")
+
 # ---- colonne B : item sélectionné -------------------------------------------------------------------
 dyn("lbl_selTitle", "Form.lbl.selTitle", B, 8, 290, 18, bold=True, color="#C2185B")
 ruler("fd_width", "sWidth", "width", B, 30, 20, 250, "width de l'item sélectionné (taille naturelle, étirable)")

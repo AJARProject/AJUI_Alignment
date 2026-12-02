@@ -17,17 +17,30 @@ Dans 4D v21, avec AJUI_flex déclaré dans `dependencies.json` (c'est déjà le 
 
 1. **Automatiquement à l'ouverture** : la méthode base *On Startup*
    `AJUI_Alignment/Project/Sources/DatabaseMethods/onStartup.4dm` installe la barre de menus puis lance `FlexDemo`.
-2. **Menu « Démo »** de la barre de menus (mode Application / *Test Application*) :
+2. **Menu « Démo »** de la barre de menus (mode Application : *Exécution › Tester l'application*) ; entrée « FlexDemo » aussi dans « Fichier » :
    - **FlexDemo** → méthode projet `FlexDemo` ;
    - **Formulaire de test** → méthode projet `launch_flexboxFormTest`.
-3. À la main : `FlexDemo` (méthode projet partagée : nouveau process, fenêtre, DIALOG).
+3. À la main : `FlexDemo` (méthode projet partagée : nouveau process, fenêtre, DIALOG), ou bouton « Ouvrir une autre fenêtre FlexDemo » (Cmd/Ctrl+N) du formulaire ouvert.
 
-**Barre de menus.** `Methods/FlexDemo_menuBar.4dm` copie la barre existante « Menu Bar #1 » de `menus.json`
-(`Create menu("Menu Bar #1")`, fichier `menus.json` **inchangé** : Fichier, Édition, Mode restent en place), y ajoute le
-menu « Démo » (`APPEND MENU ITEM`, `SET MENU ITEM METHOD`) et l'installe avec `SET MENU BAR` pour le process courant.
-Elle est appelée par *On Startup* et par `FlexDemo` (chaque process a sa propre barre). Le menu est construit par le
-code, il n'apparaît donc pas dans l'éditeur de menus : je n'ai pas modifié `menus.json`, car la doc embarquée ne décrit
-pas les clés JSON d'une commande de menu associée à une méthode.
+**Barre de menus (déclarative).** Le menu « Démo » est défini dans `AJUI_Alignment/Project/Sources/menus.json` :
+menu `link` 32004 « Démo » (FlexDemo, raccourci Cmd/Ctrl+D ; Formulaire de test), inséré dans « Menu Bar #1 » entre
+Édition et Mode ; Fichier, Édition et Mode sont intacts (Fichier reçoit en plus une entrée « FlexDemo » avant Quitter).
+Les clés JSON utilisées (`link`, `title`, `items`, `method`, `shortcutAccel`, `shortcutKey`, `isSeparator`) sont celles
+des `menus.json` générés par 4D dans d'autres projets de ce poste (la doc embarquée ne les décrit pas ; la clé
+`startNewProcess` existe aussi mais n'est pas utilisée, `FlexDemo` crée déjà son process).
+`Methods/FlexDemo_menuBar.4dm` ne fait plus que `SET MENU BAR(1)` ; elle est appelée par *On Startup*, par `FlexDemo`
+(dans le nouveau process) et sur `On Load` du formulaire, car la barre ne vaut que pour le process courant.
+
+**Pourquoi le menu n'apparaissait pas (version précédente).** Le menu était construit par code
+(`Create menu`/`APPEND MENU ITEM`/`SET MENU BAR`) : syntaxe conforme à la doc, mais rien ne permettait de le voir hors
+de l'environnement Application. La doc dit que « Menu Bar #1 is called automatically when the **Test Application**
+command is chosen in the **Run** menu » (`docs/Menus/creating.md`) et que cette barre est celle de l'environnement
+Application (`docs/Menus/bars.md`) ; un projet ouvert directement affiche la barre du mode Design (Fichier, Édition,
+Structure, Exécution…), à laquelle on ne peut pas ajouter de menu. De plus un nouveau process n'a pas de barre tant qu'on
+n'en installe pas une (`docs/commands-legacy/new-process.md`) et `SET MENU BAR` ne vaut que pour le process courant
+(`docs/commands-legacy/set-menu-bar.md`). Cause non reproduite (4D indisponible ici) : voir « Barre de menus » dans les
+risques connus. **Pour voir le menu : menu Exécution › Tester l'application** (mode Application) ; pour relancer sans menu :
+bouton « Ouvrir une autre fenêtre FlexDemo » du formulaire (Cmd/Ctrl+N), ou appel de `FlexDemo` depuis l'éditeur de méthodes.
 
 **Important : ce projet est un composant.** 4D n'exécute pas la méthode *On Startup* d'un composant chargé par un
 projet hôte (`docs/Extensions/develop-components.md` : seules On Web Connection, On Web Authentication et
@@ -37,8 +50,8 @@ fonctionnent quand `AJUI_Alignment.4DProject` est **ouvert directement** (cas du
 
 | Fichier | Rôle |
 |---|---|
-| `DatabaseMethods/onStartup.4dm` | méthode base *On Startup* : `FlexDemo_menuBar` puis `FlexDemo` |
-| `Methods/FlexDemo_menuBar.4dm` | barre de menus = « Menu Bar #1 » + menu « Démo » (FlexDemo, Formulaire de test) |
+| `DatabaseMethods/onStartup.4dm` | méthode base *On Startup* : `FlexDemo_menuBar` (`SET MENU BAR(1)`) puis `FlexDemo` |
+| `Methods/FlexDemo_menuBar.4dm` | `SET MENU BAR(1)` : installe « Menu Bar #1 » (menu « Démo » défini dans `menus.json`) pour le process courant |
 | `Methods/FlexDemo.4dm` | lance le formulaire (même schéma que `launch_flexboxFormTest`) |
 | `Forms/FlexDemo/form.4DForm` + `method.4dm` | le formulaire ; la méthode formulaire appelle `FlexDemo_refresh` sur `On Load` et `On Resize` |
 | `Methods/FlexDemo_onControl.4dm` | méthode commune des contrôles : `Form.change(nom)` puis `FlexDemo_refresh` |
@@ -148,7 +161,7 @@ marge auto, `order`, pourcentages, imbrication), annotations (8 combinaisons dir
 flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, padding), et 600 états aléatoires
 (aucune bande de gap ne recouvre un item, tous les items visibles sont placés).
 
-**Non testé** : *On Startup* (exécution, ordre avec l'ouverture de l'application), la barre de menus et le menu « Démo » (`Create menu("Menu Bar #1")`, `SET MENU BAR`, appel des méthodes par les entrées), le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
+**Non testé** : *On Startup* (exécution, ordre avec l'ouverture de l'application), la barre de menus et le menu « Démo » déclaré dans `menus.json` (lecture du fichier par 4D, `SET MENU BAR(1)`, appel des méthodes par les entrées, raccourci Cmd/Ctrl+D), le bouton `fd_relaunch` et son raccourci, le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
 `OBJECT SET COORDINATES`), la liaison des contrôles aux propriétés de `Form`, les événements réellement reçus
 (`On Data Change` des curseurs et menus), le rendu (couleurs, polices, ordre des couches), `FlexDemo` (nouveau process).
 `tools/check_flexdemo_form.py` ne vérifie que la cohérence formulaire ↔ code.
@@ -170,9 +183,11 @@ flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, p
    formulaire et la méthode sont ceux du projet AJUI_Alignment ; en cas de collision de noms dans le projet hôte,
    renommer ceux-ci.
 6. **Syntaxe 4D jamais compilée** : classes `FlexDemoState`, méthodes `FlexDemo*`.
-7. **Barre de menus** : si `Create menu("Menu Bar #1")` ne retrouve pas la barre, la barre obtenue ne contient que « Démo ».
-   Le menu n'est visible qu'en mode Application (*Test Application*), pas dans la barre du mode Design. La fenêtre FlexDemo
-   lancée par *On Startup* peut apparaître derrière d'autres fenêtres (`SHOW PROCESS` / `BRING TO FRONT` sont appelés).
+7. **Barre de menus** : le menu « Démo » n'est visible qu'en mode Application (*Exécution › Tester l'application*), pas dans
+   la barre du mode Design. Les clés de `menus.json` sont recopiées de fichiers générés par 4D (non validées ici par 4D) :
+   si 4D refuse le fichier, recréer le menu « Démo » dans l'éditeur de menus (entrées → méthodes `FlexDemo`,
+   `launch_flexboxFormTest`). La fenêtre FlexDemo lancée par *On Startup* peut apparaître derrière d'autres fenêtres
+   (`SHOW PROCESS` / `BRING TO FRONT` sont appelés).
 8. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
 
 ## Constat sur AJUI_flex

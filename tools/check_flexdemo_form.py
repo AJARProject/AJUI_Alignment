@@ -68,10 +68,32 @@ else:
     body = [l.strip() for l in open(st, encoding="utf-8").read().splitlines() if l.strip() and not l.strip().startswith("//")]
     if body != ["FlexDemo_menuBar", "FlexDemo"]: err("onStartup : contenu inattendu %r" % body)
 mb = "\n".join(l for l in open(os.path.join(ROOT, "Methods", "FlexDemo_menuBar.4dm"), encoding="utf-8").read().splitlines() if not l.strip().startswith("//"))
-for m in re.findall(r'SET MENU ITEM METHOD\(\$demo; -1; "(\w+)"\)', mb):
-    if m not in methods: err("menu : méthode %s introuvable" % m)
-if 'APPEND MENU ITEM($bar; "Démo"; $demo)' not in mb or mb.count("SET MENU ITEM METHOD") != 2: err("menu Démo")
-json.load(open(os.path.join(ROOT, "menus.json"), encoding="utf-8-sig"))   # menus.json (inchangé) reste du JSON valide
+if mb.strip() != "SET MENU BAR(1)": err("FlexDemo_menuBar : contenu inattendu %r" % mb)
+if "FlexDemo_menuBar" not in open(os.path.join(ROOT, "Forms", "FlexDemo", "method.4dm"), encoding="utf-8").read(): err("method.4dm n'appelle pas FlexDemo_menuBar sur On Load")
+# menus.json : structure identique à celle des fichiers 4D (clés title, link, items, method, shortcutAccel, shortcutKey,
+# isSeparator, action) ; barre 1 « Menu Bar #1 » ; menu « Démo » ; méthodes existantes
+mraw = open(os.path.join(ROOT, "menus.json"), "rb").read()
+if not mraw.startswith(b"\xef\xbb\xbf"): err("menus.json : BOM UTF-8 perdu")
+mj = json.loads(mraw.decode("utf-8-sig"))
+ATTESTED = {"title", "link", "items", "method", "shortcutAccel", "shortcutKey", "isSeparator", "action"}
+links = [m["link"] for m in mj["menus"]]
+if len(links) != len(set(links)): err("menus.json : liens en double")
+bar = mj["bars"][0]
+if bar["id"] != 1 or bar["name"] != "Menu Bar #1": err("menus.json : barre 1 modifiée")
+if [i["link"] for i in bar["items"]] != [32001, 32002, 32004, 32003]: err("menus.json : barre %r" % bar["items"])
+for i in bar["items"]:
+    if i["link"] not in links: err("menus.json : lien %s sans menu" % i["link"])
+titles = {m["link"]: m["title"] for m in mj["menus"]}
+if titles.get(32004) != "Démo": err("menus.json : menu Démo absent")
+for m in mj["menus"]:
+    for it in m["items"]:
+        if set(it) - ATTESTED: err("menus.json : clé non attestée %s" % (set(it) - ATTESTED))
+        if "method" in it and it["method"] not in methods: err("menus.json : méthode %s introuvable" % it["method"])
+demo = [it for m in mj["menus"] if m["link"] == 32004 for it in m["items"]]
+if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), ("Formulaire de test", "launch_flexboxFormTest")]: err("menus.json : entrées du menu Démo %r" % demo)
+std = {m["link"]: m for m in mj["menus"] if m["link"] in (32002, 32003)}
+if [it["action"] for it in std[32003]["items"]] != ["design"] or len(std[32002]["items"]) != 9: err("menus.json : menus Édition / Mode modifiés")
+if [it.get("action") for it in [m for m in mj["menus"] if m["link"] == 32001][0]["items"]][-1] != "quit": err("menus.json : Quitter n'est plus la dernière entrée de Fichier")
 print("%d objets, %d propriétés déclarées, %d fonctions" % (len(objs), len(props), len(funcs)))
 if errors:
     print("\n".join("ERREUR: " + e for e in errors)); sys.exit(1)

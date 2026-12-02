@@ -3,6 +3,7 @@
 // la mise en page ; les contrôles appellent FlexDemo_onControl.
 Case of 
 	: (FORM Event.code=On Load)
+		FlexDemo_menuBar  // barre de menus du process du dialogue (SET MENU BAR ne vaut que pour le process courant)
 		FlexDemo_refresh
 	: (FORM Event.code=On Resize)
 		FlexDemo_refresh
