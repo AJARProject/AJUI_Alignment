@@ -23,6 +23,7 @@ property mMarginAuto : Object
 property mAlignSelf : Object
 property mNestDir : Object
 property mPreset : Object
+property mLang : Object
 property gap : Real
 property rowGap : Real
 property columnGap : Real
@@ -60,6 +61,8 @@ Class constructor()
 	This.nestFrom:=4
 	This.nestTo:=6
 	This.lbl:={}
+	// langue de l'interface : choix proposé dans le formulaire (valeurs affichées / codes de langue)
+	This.mLang:=This._menuK(["auto"; "fr"; "it"; "en"; "de"; "es"]; [This._t("fd_lang_auto"); "Français"; "Italiano"; "English"; "Deutsch"; "Español"]; "auto")
 	This.reset()
 	
 	// ------------------------------------------------------------------------------------------------
@@ -78,10 +81,11 @@ Function reset()
 	This.mJustify:=This._menu(["flex-start"; "flex-end"; "center"; "space-between"; "space-around"; "space-evenly"]; "flex-start")
 	This.mAlignItems:=This._menu(["stretch"; "flex-start"; "flex-end"; "center"; "baseline"]; "flex-start")
 	This.mAlignContent:=This._menu(["stretch"; "flex-start"; "flex-end"; "center"; "space-between"; "space-around"; "space-evenly"]; "flex-start")
-	This.mMarginAuto:=This._menu(["none"; "left"; "right"; "top"; "bottom"; "left+right"; "top+bottom"]; "none")
+	// côtés de margin auto : les valeurs techniques (keys) sont données au moteur, les textes affichés (values) sont traduits
+	This.mMarginAuto:=This._menuK(["none"; "left"; "right"; "top"; "bottom"; "left+right"; "top+bottom"]; This._tAll(["fd_mar_none"; "fd_mar_left"; "fd_mar_right"; "fd_mar_top"; "fd_mar_bottom"; "fd_mar_leftright"; "fd_mar_topbottom"]); "none")
 	This.mAlignSelf:=This._menu(["auto"; "stretch"; "flex-start"; "flex-end"; "center"; "baseline"]; "auto")
 	This.mNestDir:=This._menu(["row"; "row-reverse"; "column"; "column-reverse"]; "column")
-	This.mPreset:=This._menu(["Barre d'outils (marge auto)"; "Grille avec retour à la ligne"; "Colonne centrée"; "Proportions 1:2:1 (grow)"; "Rétrécissement (shrink)"; "Ordre (order)"; "Pourcentages (basis)"; "Imbrication (sous-conteneur)"; "Hauteur min / max et pourcentages"]; "")
+	This.mPreset:=This._menu(This._tAll(["fd_pre_toolbar"; "fd_pre_grid"; "fd_pre_column"; "fd_pre_ratio"; "fd_pre_shrink"; "fd_pre_order"; "fd_pre_percent"; "fd_pre_nested"; "fd_pre_limits"]); "")
 	This.mPreset.index:=-1
 	This.gap:=8
 	This.rowGap:=8
@@ -108,21 +112,65 @@ Function _menu($values : Collection; $current : Text) : Object
 	End for 
 	return $m
 	
-	// Valeur sélectionnée d'un menu (index hors limites : première valeur)
+	// Menu dont les textes affichés (values, traduits) sont distincts des valeurs techniques (keys) : {values; keys; index}
+Function _menuK($keys : Collection; $labels : Collection; $current : Text) : Object
+	var $m : Object:=This._menu($labels; "")
+	$m.keys:=$keys
+	This._menuSet($m; $current)
+	return $m
+	
+	// Valeur sélectionnée d'un menu : valeur technique (keys) si elle existe, sinon texte affiché (index hors limites : premier)
 Function _menuValue($m : Object) : Text
 	var $i : Integer:=Num($m.index)
 	If (($i<0) | ($i>=$m.values.length))
 		$i:=0
 	End if 
+	If ($m.keys#Null)
+		return $m.keys[$i]
+	End if 
 	return $m.values[$i]
 	
 Function _menuSet($m : Object; $value : Text)
+	var $list : Collection:=($m.keys#Null) ? $m.keys : $m.values
 	var $i : Integer
-	For ($i; 0; $m.values.length-1)
-		If ($m.values[$i]=$value)
+	For ($i; 0; $list.length-1)
+		If ($list[$i]=$value)
 			$m.index:=$i
 		End if 
 	End for 
+	
+	// ------------------------------------------------------------------------------------------------
+	// Textes traduits : Localized string lit les fichiers Resources/<langue>.lproj/*.xlf du composant (clés : tools/flexdemo_strings.py)
+	// ------------------------------------------------------------------------------------------------
+	// Texte de la clé (resname XLIFF) dans la langue courante ; %1, %2… sont remplacés par $params. Clé absente de tous les
+	// .xlf : Localized string renvoie "" (OK = 0) et on affiche alors la clé elle-même, pour que l'oubli se voie.
+Function _t($key : Text; $params : Collection) : Text
+	var $t : Text:=Localized string($key)
+	var $i : Integer
+	If (Length($t)=0)
+		return $key
+	End if 
+	If ($params#Null)
+		For ($i; 1; $params.length)
+			$t:=Replace string($t; "%"+String($i); String($params[$i-1]))
+		End for 
+	End if 
+	return $t
+	
+Function _tAll($keys : Collection) : Collection
+	var $out : Collection:=[]
+	var $k : Text
+	For each ($k; $keys)
+		$out.push(This._t($k))
+	End for each 
+	return $out
+	
+	// Langue de l'interface (code ISO639-1 de Resources/<code>.lproj, ou "auto") : sélectionne l'entrée du menu fd_lang
+Function setLanguage($code : Text)
+	This._menuSet(This.mLang; $code)
+	
+Function languageCode() : Text
+	return This._menuValue(This.mLang)
 	
 	// ------------------------------------------------------------------------------------------------
 	// Item sélectionné : charger dans les contrôles / enregistrer depuis les contrôles
@@ -752,9 +800,9 @@ Function _axis($line : Object; $horizontal : Boolean; $forward : Boolean) : Obje
 	// ------------------------------------------------------------------------------------------------
 Function _senseText($horizontal : Boolean; $forward : Boolean) : Text
 	If ($horizontal)
-		return $forward ? "gauche → droite" : "droite → gauche"
+		return This._t($forward ? "fd_lbl_ltr" : "fd_lbl_rtl")
 	End if 
-	return $forward ? "haut → bas" : "bas → haut"
+	return This._t($forward ? "fd_lbl_ttb" : "fd_lbl_btt")
 	
 Function labels($rects : Collection; $c : Object) : Object
 	var $l : Object:={}
@@ -777,15 +825,15 @@ Function labels($rects : Collection; $c : Object) : Object
 	Else 
 		$l.padding:="padding : "+String(Num(This.padding))+" px"
 	End if 
-	$l.count:="items visibles : "+String(Num(This.count))+" / "+String(This.maxItems)
-	$l.sel:="item sélectionné : "+String($i)
-	$l.selTitle:="ITEM SÉLECTIONNÉ : "+This.itemName($i)
-	$l.width:="width : "+String(Num(This.sWidth))+(This.sWidthPct ? " % (du conteneur intérieur)" : " px")
-	$l.height:="height : "+String(Num(This.sHeight))+(This.sHeightPct ? " % (du conteneur intérieur)" : " px")
-	$l.minH:=(Num(This.sMinH)>0) ? ("minHeight : "+String(Num(This.sMinH))+" px") : "minHeight : aucun"
-	$l.maxH:=(Num(This.sMaxH)>0) ? ("maxHeight : "+String(Num(This.sMaxH))+" px") : "maxHeight : aucun"
+	$l.count:=This._t("fd_lbl_count"; [Num(This.count); This.maxItems])
+	$l.sel:=This._t("fd_lbl_sel"; [$i])
+	$l.selTitle:=This._t("fd_lbl_selTitle"; [This.itemName($i)])
+	$l.width:="width : "+String(Num(This.sWidth))+(This.sWidthPct ? (" % "+This._t("fd_lbl_pctInner")) : " px")
+	$l.height:="height : "+String(Num(This.sHeight))+(This.sHeightPct ? (" % "+This._t("fd_lbl_pctInner")) : " px")
+	$l.minH:=(Num(This.sMinH)>0) ? ("minHeight : "+String(Num(This.sMinH))+" px") : ("minHeight : "+This._t("fd_lbl_none"))
+	$l.maxH:=(Num(This.sMaxH)>0) ? ("maxHeight : "+String(Num(This.sMaxH))+" px") : ("maxHeight : "+This._t("fd_lbl_none"))
 	If ((Num(This.sMinH)>0) && (Num(This.sMaxH)>0) && (Num(This.sMinH)>Num(This.sMaxH)))
-		$l.maxH:=$l.maxH+" (min > max : min l'emporte)"
+		$l.maxH:=$l.maxH+" "+This._t("fd_lbl_minWins")
 	End if 
 	$l.grow:="grow : "+String(Num(This.sGrow))
 	$l.shrink:="shrink : "+String(Num(This.sShrink))
@@ -799,14 +847,14 @@ Function labels($rects : Collection; $c : Object) : Object
 	Else 
 		$l.minW:="minWidth : "+String(Num(This.sMinW))+" px"
 	End if 
-	$l.maxW:=(Num(This.sMaxW)>0) ? ("maxWidth : "+String(Num(This.sMaxW))+" px") : "maxWidth : aucun"
+	$l.maxW:=(Num(This.sMaxW)>0) ? ("maxWidth : "+String(Num(This.sMaxW))+" px") : ("maxWidth : "+This._t("fd_lbl_none"))
 	$l.margin:="margin : "+String(Num(This.sMargin))+" px"
 	$l.order:="order : "+String(Num(This.sOrder))
 	// annotations
-	$l.axMain:="Axe principal ("+$dir+") : "+This._senseText($isRow; $mainForward)
-	$l.axCross:="Axe transversal : "+This._senseText(Not($isRow); $crossForward)
-	$l.axGap:="gap : lignes "+String($g.row)+" px / colonnes "+String($g.column)+" px"
-	$l.axPad:="padding : haut "+String(Round($pad.top; 1))+" droite "+String(Round($pad.right; 1))+" bas "+String(Round($pad.bottom; 1))+" gauche "+String(Round($pad.left; 1))+(This.padPct ? " (% de la largeur)" : "")
+	$l.axMain:=This._t("fd_lbl_axMain"; [$dir; This._senseText($isRow; $mainForward)])
+	$l.axCross:=This._t("fd_lbl_axCross"; [This._senseText(Not($isRow); $crossForward)])
+	$l.axGap:=This._t("fd_lbl_axGap"; [$g.row; $g.column])
+	$l.axPad:=This._t("fd_lbl_axPad"; [Round($pad.top; 1); Round($pad.right; 1); Round($pad.bottom; 1); Round($pad.left; 1)])+(This.padPct ? (" "+This._t("fd_lbl_axPadPct")) : "")
 	If (This.annot)
 		$l.arrMain:=This._axis({left: 0; top: 0; right: 0; bottom: 0}; $isRow; $mainForward).arrow.text
 		$l.arrCross:=This._axis({left: 0; top: 0; right: 0; bottom: 0}; Not($isRow); $crossForward).arrow.text
@@ -818,13 +866,13 @@ Function labels($rects : Collection; $c : Object) : Object
 	$l.styleJson:="style : "+JSON Stringify(This.containerStyle())
 	For each ($r; $rects)
 		If ($r.id=This.itemName($i))
-			$found:="   →   rect calculé : left "+String(Round($r.left; 0))+", top "+String(Round($r.top; 0))+", "+String(Round($r.width; 0))+" × "+String(Round($r.height; 0))+" px"
+			$found:="   "+This._t("fd_lbl_rect"; [Round($r.left; 0); Round($r.top; 0); Round($r.width; 0); Round($r.height; 0)])
 		End if 
 	End for each 
 	If ($found="")
-		$found:="   →   item masqué (ignoré par la mise en page)"
+		$found:="   "+This._t("fd_lbl_hiddenItem")
 		If ($i>Num(This.count))
-			$found:="   →   item hors du nombre d'items visibles"
+			$found:="   "+This._t("fd_lbl_beyond")
 		End if 
 	End if 
 	$l.itemJson:=This.itemName($i)+" : "+JSON Stringify(This.itemDescriptor($i))+$found

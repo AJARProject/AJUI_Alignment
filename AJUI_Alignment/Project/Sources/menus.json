@@ -104,7 +104,7 @@
 		},
 		{
 			"link": 32004,
-			"title": "Démo",
+			"title": ":xliff:fd_menu_demo",
 			"items": [
 				{
 					"title": "FlexDemo",
@@ -113,7 +113,7 @@
 					"shortcutKey": "D"
 				},
 				{
-					"title": "Formulaire de test",
+					"title": ":xliff:fd_menu_testForm",
 					"method": "launch_flexboxFormTest"
 				}
 			]

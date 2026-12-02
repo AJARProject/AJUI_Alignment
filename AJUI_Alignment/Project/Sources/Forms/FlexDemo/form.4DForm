@@ -1,6 +1,6 @@
 ﻿{
 	"destination": "detailScreen",
-	"windowTitle": "AJUI_Alignment — FlexDemo",
+	"windowTitle": ":xliff:fd_win_title",
 	"width": 1250,
 	"height": 720,
 	"windowSizingX": "variable",
@@ -27,7 +27,7 @@
 			"objects": {
 				"sec_container": {
 					"type": "text",
-					"text": "CONTENEUR (style)",
+					"text": ":xliff:fd_sec_container",
 					"left": 10,
 					"top": 8,
 					"width": 280,
@@ -62,7 +62,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "flex-direction : axe principal",
+					"tooltip": ":xliff:fd_tip_direction",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -90,7 +90,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "flex-wrap : retour à la ligne (wrap-reverse inverse l'axe transversal)",
+					"tooltip": ":xliff:fd_tip_wrap",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -118,7 +118,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "justify-content : répartition sur l'axe principal",
+					"tooltip": ":xliff:fd_tip_justify",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -146,7 +146,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "align-items : alignement sur l'axe transversal (baseline se comporte comme flex-start)",
+					"tooltip": ":xliff:fd_tip_alignItems",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -174,7 +174,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "align-content : répartition des lignes (n'a d'effet qu'avec wrap)",
+					"tooltip": ":xliff:fd_tip_alignContent",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -213,13 +213,13 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "gap : espace entre les items (lignes et colonnes)",
+					"tooltip": ":xliff:fd_tip_gap",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_splitGaps": {
 					"type": "checkbox",
-					"text": "rowGap / columnGap séparés",
+					"text": ":xliff:fd_chk_splitGaps",
 					"dataSource": "Form.splitGaps",
 					"dataSourceTypeHint": "boolean",
 					"left": 10,
@@ -231,7 +231,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Remplace gap par rowGap (entre lignes) et columnGap (entre colonnes)",
+					"tooltip": ":xliff:fd_tip_splitGaps",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -270,7 +270,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "rowGap : espace entre les lignes (prime sur gap)",
+					"tooltip": ":xliff:fd_tip_rowGap",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -309,7 +309,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "columnGap : espace entre les colonnes (prime sur gap)",
+					"tooltip": ":xliff:fd_tip_columnGap",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -348,13 +348,13 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "padding du conteneur (px, ou % de la largeur du conteneur si la case ci-dessous est cochée)",
+					"tooltip": ":xliff:fd_tip_padding",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_padAsym": {
 					"type": "checkbox",
-					"text": "padding gauche × 3 (objet {top; right; bottom; left})",
+					"text": ":xliff:fd_chk_padAsym",
 					"dataSource": "Form.padAsym",
 					"dataSourceTypeHint": "boolean",
 					"left": 10,
@@ -366,13 +366,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Donne padding sous forme d'objet : left = 3 × padding",
+					"tooltip": ":xliff:fd_tip_padAsym",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_padPct": {
 					"type": "checkbox",
-					"text": "padding en % de la largeur du conteneur",
+					"text": ":xliff:fd_chk_padPct",
 					"dataSource": "Form.padPct",
 					"dataSourceTypeHint": "boolean",
 					"left": 10,
@@ -384,13 +384,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "padding: \"NN%\" : chaque côté (haut et bas aussi) est un % de la LARGEUR du conteneur",
+					"tooltip": ":xliff:fd_tip_padPct",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"sec_items": {
 					"type": "text",
-					"text": "ITEMS",
+					"text": ":xliff:fd_sec_items",
 					"left": 10,
 					"top": 356,
 					"width": 280,
@@ -436,7 +436,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "Nombre d'items visibles (les autres sont masqués, donc ignorés)",
+					"tooltip": ":xliff:fd_tip_count",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -475,61 +475,61 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "Item dont les propriétés sont modifiées dans la colonne de droite",
+					"tooltip": ":xliff:fd_tip_sel",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_add": {
 					"type": "button",
-					"text": "+ item",
+					"text": ":xliff:fd_btn_add",
 					"left": 10,
 					"top": 434,
-					"width": 90,
+					"width": 88,
 					"height": 24,
 					"method": "FlexDemo_onControl",
 					"events": [
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Affiche un item de plus (jusqu'à 12)",
+					"tooltip": ":xliff:fd_tip_add",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_remove": {
 					"type": "button",
-					"text": "− item",
-					"left": 106,
+					"text": ":xliff:fd_btn_remove",
+					"left": 102,
 					"top": 434,
-					"width": 90,
+					"width": 88,
 					"height": 24,
 					"method": "FlexDemo_onControl",
 					"events": [
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Masque le dernier item",
+					"tooltip": ":xliff:fd_tip_remove",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_reset": {
 					"type": "button",
-					"text": "Réinitialiser",
-					"left": 202,
+					"text": ":xliff:fd_btn_reset",
+					"left": 194,
 					"top": 434,
-					"width": 98,
+					"width": 104,
 					"height": 24,
 					"method": "FlexDemo_onControl",
 					"events": [
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Revient à toutes les valeurs initiales",
+					"tooltip": ":xliff:fd_tip_reset",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"sec_preset": {
 					"type": "text",
-					"text": "EXEMPLES PRÉDÉFINIS",
+					"text": ":xliff:fd_sec_preset",
 					"left": 10,
 					"top": 472,
 					"width": 280,
@@ -552,13 +552,13 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "Charge un exemple (remplace tous les réglages)",
+					"tooltip": ":xliff:fd_tip_preset",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"sec_display": {
 					"type": "text",
-					"text": "AFFICHAGE",
+					"text": ":xliff:fd_sec_display",
 					"left": 10,
 					"top": 532,
 					"width": 280,
@@ -571,29 +571,57 @@
 				},
 				"fd_annot": {
 					"type": "checkbox",
-					"text": "Annotations (axes, gap, padding, limites)",
+					"text": ":xliff:fd_chk_annot",
 					"dataSource": "Form.annot",
 					"dataSourceTypeHint": "boolean",
 					"left": 10,
 					"top": 554,
-					"width": 280,
+					"width": 290,
 					"height": 20,
 					"method": "FlexDemo_onControl",
 					"events": [
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Affiche ou masque les axes, les bandes de gap, le cadre de padding et les traits minHeight / maxHeight",
+					"tooltip": ":xliff:fd_tip_annot",
+					"sizingX": "fixed",
+					"sizingY": "fixed"
+				},
+				"cap_lang": {
+					"type": "text",
+					"text": ":xliff:fd_cap_lang",
+					"left": 10,
+					"top": 581,
+					"width": 70,
+					"height": 18,
+					"stroke": "#333333",
+					"fontSize": 11,
+					"sizingX": "fixed",
+					"sizingY": "fixed"
+				},
+				"fd_lang": {
+					"type": "dropdown",
+					"dataSource": "Form.mLang",
+					"dataSourceTypeHint": "object",
+					"left": 82,
+					"top": 578,
+					"width": 190,
+					"height": 22,
+					"method": "FlexDemo_onControl",
+					"events": [
+						"onDataChange"
+					],
+					"tooltip": ":xliff:fd_tip_lang",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"hlp_1": {
 					"type": "text",
-					"text": "Redimensionne la fenêtre : la mise en page est recalculée (On Resize).",
+					"text": ":xliff:fd_hlp_resize",
 					"left": 10,
-					"top": 586,
+					"top": 604,
 					"width": 290,
-					"height": 30,
+					"height": 28,
 					"stroke": "#666666",
 					"fontSize": 11,
 					"sizingX": "fixed",
@@ -601,9 +629,9 @@
 				},
 				"fd_relaunch": {
 					"type": "button",
-					"text": "Ouvrir une autre fenêtre FlexDemo",
+					"text": ":xliff:fd_btn_relaunch",
 					"left": 10,
-					"top": 626,
+					"top": 634,
 					"width": 288,
 					"height": 24,
 					"method": "FlexDemo_onControl",
@@ -611,7 +639,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Relance FlexDemo dans un nouveau process (aussi : menu Démo > FlexDemo, Cmd/Ctrl+N dans ce formulaire)",
+					"tooltip": ":xliff:fd_tip_relaunch",
 					"sizingX": "fixed",
 					"sizingY": "fixed",
 					"shortcutAccel": true,
@@ -671,7 +699,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "width de l'item sélectionné (taille naturelle, étirable)",
+					"tooltip": ":xliff:fd_tip_width",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -710,7 +738,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "height de l'item sélectionné",
+					"tooltip": ":xliff:fd_tip_height",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -788,7 +816,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "flex-shrink (0 : ne rétrécit pas)",
+					"tooltip": ":xliff:fd_tip_shrink",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -827,13 +855,13 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "flex-basis en px, ou en % si la case est cochée",
+					"tooltip": ":xliff:fd_tip_basis",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_basisOn": {
 					"type": "checkbox",
-					"text": "basis défini",
+					"text": ":xliff:fd_chk_basisOn",
 					"dataSource": "Form.sBasisOn",
 					"dataSourceTypeHint": "boolean",
 					"left": 312,
@@ -845,13 +873,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Sinon basis = auto (la largeur)",
+					"tooltip": ":xliff:fd_tip_basisOn",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_basisPct": {
 					"type": "checkbox",
-					"text": "basis en %",
+					"text": ":xliff:fd_chk_basisPct",
 					"dataSource": "Form.sBasisPct",
 					"dataSourceTypeHint": "boolean",
 					"left": 452,
@@ -863,7 +891,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "basis exprimé en pourcentage de la taille principale",
+					"tooltip": ":xliff:fd_tip_basisPct",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -902,7 +930,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "minWidth (0 : non défini)",
+					"tooltip": ":xliff:fd_tip_minW",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -920,7 +948,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "minWidth: \"auto\" : minimum du contenu",
+					"tooltip": ":xliff:fd_tip_minAuto",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -959,7 +987,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "maxWidth (0 : aucun)",
+					"tooltip": ":xliff:fd_tip_maxW",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -998,7 +1026,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "margin fixe (px) sur les quatre côtés",
+					"tooltip": ":xliff:fd_tip_margin",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1026,7 +1054,7 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "Côtés dont la marge vaut \"auto\" : pousse l'item",
+					"tooltip": ":xliff:fd_tip_marginAuto",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1065,7 +1093,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "order : ordre d'affichage (tri stable)",
+					"tooltip": ":xliff:fd_tip_order",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1093,13 +1121,13 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "align-self : alignement transversal propre à cet item",
+					"tooltip": ":xliff:fd_tip_alignSelf",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_hidden": {
 					"type": "checkbox",
-					"text": "masquer l'item (ignoré, comme display: none)",
+					"text": ":xliff:fd_chk_hidden",
 					"dataSource": "Form.sHidden",
 					"dataSourceTypeHint": "boolean",
 					"left": 312,
@@ -1111,13 +1139,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Un objet masqué est ignoré par FlexLayout",
+					"tooltip": ":xliff:fd_tip_hidden",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"sec_nest": {
 					"type": "text",
-					"text": "IMBRICATION",
+					"text": ":xliff:fd_sec_nest",
 					"left": 312,
 					"top": 414,
 					"width": 290,
@@ -1130,7 +1158,7 @@
 				},
 				"fd_nestedOn": {
 					"type": "checkbox",
-					"text": "items 4 à 6 dans un sous-conteneur",
+					"text": ":xliff:fd_chk_nestedOn",
 					"dataSource": "Form.nested",
 					"dataSourceTypeHint": "boolean",
 					"left": 312,
@@ -1142,7 +1170,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "Un item avec children est lui-même un conteneur flex",
+					"tooltip": ":xliff:fd_tip_nestedOn",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1170,13 +1198,13 @@
 					"events": [
 						"onDataChange"
 					],
-					"tooltip": "direction du sous-conteneur (gap 4, padding 6)",
+					"tooltip": ":xliff:fd_tip_nestDir",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_nestGrow": {
 					"type": "checkbox",
-					"text": "sous-conteneur grow : 1",
+					"text": ":xliff:fd_chk_nestGrow",
 					"dataSource": "Form.nestGrow",
 					"dataSourceTypeHint": "boolean",
 					"left": 312,
@@ -1188,13 +1216,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "grow du sous-conteneur dans le conteneur principal",
+					"tooltip": ":xliff:fd_tip_nestGrow",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"sec_lim": {
 					"type": "text",
-					"text": "HAUTEUR MIN / MAX ET POURCENTAGES",
+					"text": ":xliff:fd_sec_lim",
 					"left": 312,
 					"top": 528,
 					"width": 290,
@@ -1240,7 +1268,7 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "minHeight en px (0 : non défini). Trait turquoise sur le formulaire",
+					"tooltip": ":xliff:fd_tip_minH",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1279,13 +1307,13 @@
 						"onDataChange",
 						"onClick"
 					],
-					"tooltip": "maxHeight en px (0 : aucun). Trait violet sur le formulaire. Si min > max, min l'emporte",
+					"tooltip": ":xliff:fd_tip_maxH",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_widthPct": {
 					"type": "checkbox",
-					"text": "width en %",
+					"text": ":xliff:fd_chk_widthPct",
 					"dataSource": "Form.sWidthPct",
 					"dataSourceTypeHint": "boolean",
 					"left": 312,
@@ -1297,13 +1325,13 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "width: \"NN%\" : % de la largeur intérieure du conteneur (taille définie, non étirée). Au-delà de 100 % l'item déborde ou rétrécit",
+					"tooltip": ":xliff:fd_tip_widthPct",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
 				"fd_heightPct": {
 					"type": "checkbox",
-					"text": "height en %",
+					"text": ":xliff:fd_chk_heightPct",
 					"dataSource": "Form.sHeightPct",
 					"dataSourceTypeHint": "boolean",
 					"left": 452,
@@ -1315,7 +1343,7 @@
 						"onClick"
 					],
 					"focusable": false,
-					"tooltip": "height: \"NN%\" : % de la hauteur intérieure du conteneur",
+					"tooltip": ":xliff:fd_tip_heightPct",
 					"sizingX": "fixed",
 					"sizingY": "fixed"
 				},
@@ -1395,7 +1423,7 @@
 				},
 				"hlp_legend": {
 					"type": "text",
-					"text": "Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné · traits turquoise / violet = minHeight / maxHeight de l'item",
+					"text": ":xliff:fd_hlp_legend",
 					"left": 640,
 					"top": 72,
 					"width": 600,
