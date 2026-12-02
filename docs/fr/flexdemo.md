@@ -166,6 +166,36 @@ flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, p
 (`On Data Change` des curseurs et menus), le rendu (couleurs, polices, ordre des couches), `FlexDemo` (nouveau process).
 `tools/check_flexdemo_form.py` ne vérifie que la cohérence formulaire ↔ code.
 
+## Taille de la fenêtre (agrandir ET réduire)
+
+Retour de test : la fenêtre pouvait être agrandie mais pas réduite. Propriétés du formulaire utilisées
+(`docs/FormEditor/properties_WindowSize.md`, `properties_FormSize.md`, `properties_JSONref.md`) :
+
+| Propriété JSON | Valeur | Rôle |
+|---|---|---|
+| `width` / `height` | 1250 / 720 | taille du formulaire = taille d'ouverture (*Set Size*), avant : 1410 × 790 |
+| `windowSizingX` / `windowSizingY` | `variable` | fenêtre redimensionnable (`fixed` la verrouillerait) |
+| `windowMinWidth` / `windowMinHeight` | 900 / 660 | limites de réduction, avant : 1050 / 700 |
+| `windowMaxWidth` / `windowMaxHeight` | 32767 / 32767 | explicites (comme dans les formulaires écrits par 4D) |
+| `rightMargin` / `bottomMargin` | 10 / 10 | marges ajoutées seulement en taille automatique |
+
+Dans `Methods/FlexDemo.4dm`, `Open form window("FlexDemo"; Plain form window; Horizontally centered; At the top)`
+(constantes de `docs/commands-legacy/open-form-window.md`) : la doc précise que la fenêtre est redimensionnable si les
+propriétés « Window Size » ne sont pas `fixed`.
+
+**Cause (probable, non reproduite : 4D indisponible ici).** Le formulaire s'ouvrait en 1410 × 790 avec un minimum de
+1050 × 700. Sur un écran plus petit que 1410 × 790 la fenêtre est ramenée à la taille de l'écran, très près du minimum
+(ou en dessous pour la hauteur) : on pouvait agrandir, presque pas réduire. Le minimum était aussi trop haut pour un
+portable. Aucun calcul de `FlexDemo_refresh` / `On Resize` ne refuse de réduire : la méthode relit la taille du
+conteneur (`OBJECT GET COORDINATES`) à chaque appel.
+
+**Disposition.** Panneaux de contrôles (colonnes à gauche, x < 640) : largeur et position fixes (`sizingX` / `sizingY`
+`fixed`). Zone de démo : `fd_container` en `grow` / `grow` (600 × 480 à l'ouverture, ≥ 250 px de large au minimum) ;
+textes JSON du bas en `grow` / `move` ; légendes empilées (largeur 600) pour tenir dans la fenêtre d'ouverture. Axes,
+bandes de gap, cadre de padding et cadre de sélection sont replacés à chaque `On Resize`.
+`tools/check_flexdemo_form.py` et `tests/run_flexdemo_tests.py` (section 9) vérifient ces propriétés et que la mise en
+page se recalcule pour un conteneur plus petit.
+
 ## Risques connus
 
 À vérifier en premier à l'ouverture dans 4D :
@@ -188,7 +218,10 @@ flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, p
    si 4D refuse le fichier, recréer le menu « Démo » dans l'éditeur de menus (entrées → méthodes `FlexDemo`,
    `launch_flexboxFormTest`). La fenêtre FlexDemo lancée par *On Startup* peut apparaître derrière d'autres fenêtres
    (`SHOW PROCESS` / `BRING TO FRONT` sont appelés).
-8. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
+8. **Redimensionnement** : la réduction jusqu'à 900 × 660 n'est pas testée dans 4D ; à ce minimum la zone de démo
+   est étroite, certains textes (légendes, JSON) sont tronqués ; si la fenêtre ne se réduit toujours pas, vérifier
+   *Fixed Width / Fixed Height* et les valeurs *Minimum Width / Height* dans l'éditeur de formulaire.
+9. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
 
 ## Constat sur AJUI_flex
 

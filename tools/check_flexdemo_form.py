@@ -94,6 +94,32 @@ if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), ("
 std = {m["link"]: m for m in mj["menus"] if m["link"] in (32002, 32003)}
 if [it["action"] for it in std[32003]["items"]] != ["design"] or len(std[32002]["items"]) != 9: err("menus.json : menus Édition / Mode modifiés")
 if [it.get("action") for it in [m for m in mj["menus"] if m["link"] == 32001][0]["items"]][-1] != "quit": err("menus.json : Quitter n'est plus la dernière entrée de Fichier")
+# redimensionnement de la fenêtre (docs/FormEditor/properties_WindowSize.md, properties_FormSize.md) : la fenêtre doit
+# pouvoir être agrandie ET réduite : sizing variable, min <= taille d'ouverture <= max, min raisonnable, contenu dans la fenêtre
+for k in ("windowSizingX", "windowSizingY"):
+    if form.get(k) != "variable": err("%s doit valoir \"variable\" (fenêtre redimensionnable)" % k)
+fw, fh = form.get("width"), form.get("height")
+mnw, mnh, mxw, mxh = (form.get(k) for k in ("windowMinWidth", "windowMinHeight", "windowMaxWidth", "windowMaxHeight"))
+if None in (fw, fh, mnw, mnh, mxw, mxh): err("width / height / windowMin* / windowMax* doivent tous être définis")
+else:
+    if not (0 < mnw <= 900 and 0 < mnh <= 660): err("taille minimale de fenêtre déraisonnable : %s × %s (attendu <= 900 × 660)" % (mnw, mnh))
+    if not (mnw < fw <= 1280 and mnh < fh <= 800): err("taille d'ouverture %s × %s : doit être > minimum et tenir sur un écran 1280 × 800" % (fw, fh))
+    if not (fw <= mxw and fh <= mxh): err("taille d'ouverture > windowMax*")
+    for n, o in objs.items():
+        if o["left"] + o["width"] > fw or o["top"] + o["height"] > fh:
+            if o.get("visibility") != "hidden": err("%s dépasse la taille d'ouverture du formulaire" % n)
+    # panneaux de contrôles à largeur fixe (à gauche du conteneur), zone de démo qui suit la fenêtre
+    cont = objs["fd_container"]
+    if cont.get("sizingX") != "grow" or cont.get("sizingY") != "grow": err("fd_container doit être grow / grow")
+    if mnw - cont["left"] - 10 < 200 or mnh - cont["top"] - 10 < 200: err("zone de démo trop petite à la taille minimale")
+    for n, o in objs.items():
+        if o["left"] + o["width"] <= cont["left"] and (o.get("sizingX") not in (None, "fixed") or o.get("sizingY") not in (None, "fixed")):
+            err("%s : panneau de contrôles à largeur fixe attendu (sizing fixed)" % n)
+        if o["left"] + o["width"] > cont["left"] and n.startswith("lbl_") and n.endswith("Json") and (o.get("sizingX"), o.get("sizingY")) != ("grow", "move"):
+            err("%s : doit être grow / move" % n)
+    if "windowSizingX" in form and form.get("rightMargin", 0) > 10: err("rightMargin trop grand")
+fd = open(os.path.join(ROOT, "Methods", "FlexDemo.4dm"), encoding="utf-8").read()
+if "Fixed" in fd or "Open form window(\"FlexDemo\"; Plain form window" not in fd: err("FlexDemo : la fenêtre doit être de type Plain form window (redimensionnable)")
 print("%d objets, %d propriétés déclarées, %d fonctions" % (len(objs), len(props), len(funcs)))
 if errors:
     print("\n".join("ERREUR: " + e for e in errors)); sys.exit(1)

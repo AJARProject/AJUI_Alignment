@@ -46,7 +46,9 @@ def button(name, text, x, y, w, tip):
         focusable=False, tooltip=tip, sizingX="fixed", sizingY="fixed")
 
 A, B = 10, 312          # colonnes de contrôles
-CL, CT, CW, CH = 640, 100, 760, 540   # conteneur flex
+CL, CT, CW, CH = 640, 100, 600, 480   # conteneur flex (taille à l'ouverture ; il grandit / rétrécit avec la fenêtre)
+FORM_W, FORM_H = CL + CW + 10, 720      # taille du formulaire = taille d'ouverture de la fenêtre (1250 × 720)
+MIN_W, MIN_H = 900, 660                 # taille minimale de la fenêtre (colonnes de contrôles + 250 px de zone de démo)
 
 # ---- colonne A : conteneur --------------------------------------------------------------------------
 label("sec_container", "CONTENEUR (style)", A, 8, 280, bold=True, color="#1565C0")
@@ -103,11 +105,12 @@ menu("fd_nestDir", "mNestDir", "direction", B, 462, "direction du sous-conteneur
 check("fd_nestGrow", "nestGrow", "sous-conteneur grow : 1", B, 490, 290, "grow du sous-conteneur dans le conteneur principal")
 
 # ---- zone de droite : légende, conteneur, annotations, items ----------------------------------------
-dyn("lbl_axMain", "Form.lbl.axMain", CL, 8, 370, 18, color="#1565C0", bold=True)
-dyn("lbl_axCross", "Form.lbl.axCross", CL + 380, 8, 380, 18, color="#E65100", bold=True)
-dyn("lbl_axGap", "Form.lbl.axGap", CL, 30, 370, 18, color="#C62828", size=11)
-dyn("lbl_axPad", "Form.lbl.axPad", CL + 380, 30, 380, 18, color="#2E7D32", size=11)
-label("hlp_legend", "Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné", CL, 54, 760, 18, size=11, color="#666666")
+# légendes empilées (largeur 600 au plus : elles restent dans la fenêtre à la taille d'ouverture)
+dyn("lbl_axMain", "Form.lbl.axMain", CL, 2, CW, 17, color="#1565C0", bold=True)
+dyn("lbl_axCross", "Form.lbl.axCross", CL, 19, CW, 17, color="#E65100", bold=True)
+dyn("lbl_axGap", "Form.lbl.axGap", CL, 36, CW, 17, color="#C62828", size=11)
+dyn("lbl_axPad", "Form.lbl.axPad", CL, 53, CW, 17, color="#2E7D32", size=11)
+label("hlp_legend", "Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné", CL, 72, CW, 26, size=11, color="#666666")
 
 add("fd_container", type="rectangle", left=CL, top=CT, width=CW, height=CH, sizingX="grow", sizingY="grow",
     fill="#F4F6F8", stroke="#90A4AE", strokeWidth=1)
@@ -135,12 +138,14 @@ dyn("lbl_itemJson", "Form.lbl.itemJson", CL, CT + CH + 70, CW, 56, size=11, mult
 form = {
     "destination": "detailScreen",
     "windowTitle": "AJUI_Alignment — FlexDemo",
-    "width": 1410,
-    "height": 790,
+    "width": FORM_W,
+    "height": FORM_H,
     "windowSizingX": "variable",
     "windowSizingY": "variable",
-    "windowMinWidth": 1050,
-    "windowMinHeight": 700,
+    "windowMinWidth": MIN_W,
+    "windowMinHeight": MIN_H,
+    "windowMaxWidth": 32767,
+    "windowMaxHeight": 32767,
     "rightMargin": 10,
     "bottomMargin": 10,
     "events": ["onLoad", "onResize"],
