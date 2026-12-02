@@ -67,7 +67,7 @@ liés à ses propriétés (`Form.gap`, `Form.mDirection`…), il n'y a aucune va
 
 ## Disposition
 
-- **Colonne de gauche** : réglages du conteneur, nombre d'items, boutons, exemples, affichage.
+- **Colonne de gauche** : réglages du conteneur, nombre d'items, boutons, exemples, affichage, **langue** (menu `fd_lang`, voir [Langues](#langues)).
 - **Colonne du milieu** : réglages de l'item sélectionné (curseur `sel`), imbrication.
 - **Zone de droite** : légende (axes, gap, padding), rectangle conteneur redimensionnable, items, puis deux zones
   de texte avec les valeurs réellement données à AJUI_flex (`style` du conteneur et descripteur de l'item sélectionné,
@@ -125,7 +125,7 @@ Le curseur `sel` choisit l'item 1 à 12 (cadre rose). Les réglages sont enregis
 
 ### Boutons et exemples
 
-`+ item`, `− item` : nombre d'items. `Réinitialiser` : toutes les valeurs initiales. Menu **Exemples prédéfinis** (remplace
+`+ item`, `− item` : nombre d'items. (Les textes de ces contrôles sont traduits, voir [Langues](#langues) ; ceux de ce document sont les textes français.) `Réinitialiser` : toutes les valeurs initiales. Menu **Exemples prédéfinis** (remplace
 tous les réglages) : barre d'outils avec marge auto, grille avec retour à la ligne, colonne centrée, proportions 1:2:1
 (`grow` + `basis: 0`), rétrécissement (`shrink`), `order`, pourcentages (`basis: "30%"` / `"70%"`), imbrication, **hauteur min / max et pourcentages** (width 20 % et 35 %, minHeight 150 sur l'item 3, maxHeight 30 sur l'item 4, height 40 % sur l'item 5, padding 3 %).
 
@@ -181,11 +181,137 @@ Limites des annotations (approximation volontaire) :
   pas entre les cases de ligne : elle est exacte avec `alignContent: flex-start`, indicative sinon. Deux items
   d'une même ligne avec des `alignSelf` opposés qui ne se recouvrent plus peuvent être pris pour deux lignes.
 
+## Langues
+
+FlexDemo est livré en **cinq langues** : français (langue de référence), anglais, italien, allemand, espagnol.
+Les 104 textes visibles sont dans `AJUI_Alignment/Resources/<langue>.lproj/FlexDemo.xlf` (`fr`, `en`, `it`, `de`, `es`).
+
+> **État : non testé dans 4D.** Les fichiers, les références du formulaire et le code ont été vérifiés hors 4D
+> (voir [Vérifier les traductions](#vérifier-les-traductions)) ; le choix réel de la langue par 4D, le rendu des
+> textes (en particulier allemand et espagnol, plus longs) et la traduction des menus n'ont pas été vus dans 4D.
+
+### Comment 4D choisit la langue
+
+- Les fichiers `.xlf` se trouvent dans `Resources/<langue>.lproj/` ; leur nom est libre (extension `.xlf`), plusieurs fichiers
+  d'un même dossier sont chargés dans l'ordre alphabétique. Le dossier doit respecter le code de langue (`fr`, `en`,
+  `fr-ca`…) et l'attribut `target-language` du fichier doit lui correspondre (*Appendix B: XLIFF architecture*,
+  « Installing customized XLIFF files », « .lproj folder name »). Pour une variante régionale, l'annexe B (v20) écrit
+  `fr-ca.lproj` alors que la note de `SET DATABASE LOCALIZATION` (v21) écrit `fr_ca.lproj` : sans objet ici (codes à deux
+  lettres), à vérifier si une variante est ajoutée.
+- 4D charge le dossier de la langue courante de la base. Il la détermine, dans l'ordre : 1. la langue du système (sous
+  macOS, la liste des langues préférées), 2. la langue de l'application 4D, 3. l'anglais, 4. sinon le premier dossier trouvé
+  dans `Resources` (`docs/commands-legacy/get-database-localization.md`). Si une variante régionale n'existe pas (`fr-ch`),
+  la langue la plus proche est utilisée (`fr`).
+- `Get database localization(Current localization)` donne la langue courante, `Get database localization(Default localization)`
+  celle choisie automatiquement au démarrage ; `SET DATABASE LOCALIZATION("de")` change la langue courante pour la session
+  (`docs/commands-legacy/set-database-localization.md`). La commande **ne modifie pas un formulaire déjà chargé** :
+  seuls les éléments affichés ensuite en tiennent compte.
+- **Composant et hôte** : « each component as well as the host projects has its own "resources string" »
+  (`docs/Extensions/develop-components.md`) : les `.xlf` de `AJUI_Alignment/Resources` sont chargés par AJUI_Alignment, jamais
+  par un projet hôte, et inversement. `SET DATABASE LOCALIZATION(code; *)` limite le changement à la base qui appelle (donc au
+  composant seul) ; sans `*` il s'applique à toutes les bases et composants ouverts. `Get database localization(…; *)`
+  appelé depuis un composant renvoie la langue de l'hôte, sans `*` celle du composant. FlexDemo n'utilise que la forme avec `*`.
+
+### Comment FlexDemo est traduit
+
+| Où | Mécanisme |
+|---|---|
+| Titres, cases à cocher, boutons, textes fixes, bulles d'aide, titre de fenêtre du formulaire | référence **`:xliff:clé`** au début du texte (`form.4DForm`, écrite par `tools/gen_flexdemo_form.py`) : *Static text, including titles of buttons, checkboxes*, *Window Title*, *Help Tips* (`Appendix B`, « Location of references » ; la référence doit être au début du texte ; titre de fenêtre limité à 31 caractères, `docs/FormEditor/properties_FormProperties.md`) |
+| Titres du menu « Démo » (`menus.json`) | `:xliff:fd_menu_demo`, `:xliff:fd_menu_testForm` (`docs/Menus/properties.md` : « An XLIFF resource reference of the type :xliff:MyLabel ») ; l'entrée « FlexDemo » (nom de produit) reste littérale |
+| Textes calculés par le code : légendes, libellés des curseurs, noms des 9 exemples, valeurs du menu `margin auto` | `Localized string(clé)` (`docs/commands-legacy/localized-string.md`), via `FlexDemoState._t(clé; paramètres)` : les paramètres `%1`, `%2`… sont remplacés par `Replace string` ; une clé introuvable (`Localized string` renvoie `""` et `OK = 0`) affiche la clé elle-même |
+
+À noter : *« the XLIFF standard is case sensitive »* (les clés aussi) ; 4D parle de `Get localized string` dans l'annexe B
+(version 20), la commande s'appelle **`Localized string`** dans la doc v21 intégrée, c'est ce nom qui est utilisé.
+
+**Non traduits, volontairement** : noms de propriétés AJUI_flex / CSS (`gap`, `padding`, `grow`, `shrink`, `basis`,
+`minWidth`, `justifyContent`…), valeurs CSS des menus (`row`, `wrap`, `flex-start`, `space-between`…), noms d'objets
+et de méthodes, valeurs envoyées au moteur (`marginAuto` reste `"left+right"` quelle que soit la langue : le menu a
+des textes affichés `values` et des valeurs techniques `keys`). Le formulaire `flexboxFormTest` (branche `ux/test-form`)
+n'est pas traité : extension possible avec le même catalogue.
+
+### Choisir la langue
+
+1. **Automatique** : la langue du système (puis de l'application 4D, puis l'anglais…), voir ci-dessus.
+2. **Dans FlexDemo** : le menu **Langue** (colonne de gauche) appelle `FlexDemo_language(code)` : `SET DATABASE LOCALIZATION(code; *)`
+   (ou, pour *Automatique*, la langue `Default localization`), puis rouvre FlexDemo dans un nouveau process et ferme la fenêtre
+   courante (`CANCEL`) — il faut rouvrir le formulaire pour que la langue s'applique. Les noms des langues (Français, Italiano,
+   English, Deutsch, Español) ne sont pas traduits.
+3. **Par code** : `SET DATABASE LOCALIZATION("it"; *)` puis `FlexDemo`.
+
+### Ajouter ou modifier une langue
+
+1. Les textes sont décrits dans `tools/flexdemo_strings.py` (une ligne par clé : groupe, français, en, it, de, es).
+   Ajouter le code dans `LANGS` et une colonne par ligne ; modifier un texte = modifier la ligne.
+2. `python3 tools/gen_xlf.py` écrit les `.xlf` (un dossier `<code>.lproj` par langue) ; `python3 tools/check_xlf.py` les valide.
+3. Ajouter une langue au menu du formulaire : `This.mLang` dans `FlexDemoState` (liste `keys`) puis `tools/check_xlf.py`.
+   (Les `.xlf` peuvent aussi être édités à la main ou avec XLIFF Pro ; dans ce cas, reporter les changements dans
+   `flexdemo_strings.py` ou ne plus utiliser `gen_xlf.py`, qui réécrit les fichiers.)
+
+Format des fichiers (celui de 4D et de XLIFF Pro) : `<xliff version="1.0" xmlns:d4="http://www.4d.com/d4-ns">`, un
+`<file datatype="x-STR#" source-language="fr" target-language="<langue>">`, `<body>` > `<group resname="…">` >
+`<trans-unit id="N" resname="clé"><source>…</source><target>…</target></trans-unit>`. Le fichier français (référence) a
+`target-language="fr"` et des `target` identiques aux `source` ; les `id` sont les mêmes dans toutes les langues.
+Le format est celui de XLIFF 1.1 (la spécification citée par la doc 4D) ; la version `1.0` de l'attribut `version` est celle
+que 4D et XLIFF Pro écrivent eux-mêmes (`Resources/template.xlf` du composant).
+
+### Vérifier les traductions
+
+```
+python3 tools/gen_xlf.py                  # régénère les .xlf depuis tools/flexdemo_strings.py
+python3 tools/check_xlf.py [-v]           # clés, cibles, paramètres, titre de fenêtre, longueurs estimées
+python3 tools/check_xliffpro.py ../4DPop-XLIFF-Pro      # compatibilité avec le format lu par XLIFF Pro
+```
+
+`check_xlf.py` contrôle : XML bien formé ; mêmes clés, mêmes `id`, même ordre dans les 5 langues (et fichiers à jour par
+rapport au catalogue) ; aucune clé utilisée par le formulaire (`:xliff:`), `menus.json` ou le code (`.4dm`) absente des `.xlf`,
+aucune clé inutilisée ; aucune cible vide ; mêmes paramètres `%n` dans toutes les langues ; titre de fenêtre ≤ 31 caractères ;
+**estimation de longueur** par langue et par objet (police de substitution aux métriques d'Arial + 10 %, comparée à la
+largeur de chaque champ, case, bouton ou menu ; nombre de lignes pour les textes fixes sur plusieurs lignes). C'est une
+estimation, pas un rendu 4D. Les libellés de curseur `width : NN % (du conteneur intérieur)`, `maxHeight : … (min > max …)`
+et `items visibles` dépassaient déjà les 118 px disponibles **en français avant la traduction** (ils sont tronqués) ;
+le contrôle ne les signale qu'en note.
+
+### XLIFF Pro (composant de développement)
+
+[4DPop XLIFF Pro](https://github.com/vdelachaux/4DPop-XLIFF-Pro) (Vincent de Lachaux, licence MIT, release `21.0.1`) est déclaré
+dans `Project/Sources/dependencies.json` pour pouvoir ouvrir, éditer et tester les `.xlf` :
+
+```json
+"4DPop XLIFF Pro": {
+	"github": "vdelachaux/4DPop-XLIFF-Pro",
+	"version": "21.0.1"
+}
+```
+
+(syntaxe `github` + `version` de `docs/Project/components.md`, « Components stored on GitHub » et « Tags and versions » ;
+la release doit contenir une archive nommée comme le dépôt, ici `4DPop-XLIFF-Pro.zip`, ce que montre la page de la release ; 4D
+résout ensuite seul les dépendances du composant, `4DPop` et `UI with Classes`, « Automatic dependency resolution »).
+La version est figée à `21.0.1` pour un test reproductible ; `"^21.0.1"` accepterait les correctifs 21.x suivants.
+**C'est un outil de développement** : le retirer de `dependencies.json` avant de livrer AJUI_Alignment comme composant,
+pour ne pas imposer 4DPop et XLIFF Pro aux projets hôtes.
+
+D'après son README (« 4DPop XLIFF Pro makes it clean and simple to edit XLIFF files and so localize your project »), le composant :
+gère plusieurs langues (langue de référence, dossiers et fichiers créés / mis à jour, codes ISO639-1, régionaux et noms
+historiques) ; garde tous les fichiers synchronisés (une chaîne non traduite reprend la source) ; met à jour l'attribut `state`
+des `target` ; détecte les `resname` en double ; gère notes et plateformes ; filtre la langue de travail ; ajoute des `id`
+automatiques ; sauvegarde en temps réel ; importe des fichiers d'un autre projet ; et permet de glisser une chaîne dans
+l'éditeur de méthodes (code de chargement) ou dans l'éditeur de formulaires (référence). Il lit le dossier
+`Resources/<langue>.lproj/` du projet : après chargement, il doit donc lister `fr`, `en`, `it`, `de`, `es` et la famille
+`FlexDemo`. Le README ne décrit pas comment lancer l'éditeur et ne documente aucune API : **FlexDemo n'appelle donc pas le
+composant dans son code**. Si les `.xlf` sont modifiés avec XLIFF Pro, il réécrit l'en-tête (`Xliff.updateHeader`) et peut changer la mise en forme ; relancer alors
+`check_xlf.py` (qui signale un fichier différent du catalogue) et reporter les changements dans `flexdemo_strings.py`.
+
+`tools/check_xliffpro.py` reproduit en Python ce que lit le composant (`Xliff.parse()`, `XliffFolder`) et vérifie les 5 fichiers ;
+c'est une validation **statique** : ni 4D ni le composant n'ont été exécutés (chargement du composant, résolution GitHub par 4D,
+ouverture des fichiers dans l'éditeur : non testés).
+
 ## Tests
 
 ```
 AJUI_FLEX_DIR=../AJUI_flex python3 tests/run_flexdemo_tests.py
 python3 tools/check_flexdemo_form.py
+python3 tools/check_xlf.py          # traductions (voir Langues)
+python3 tools/check_xliffpro.py     # compatibilité XLIFF Pro (statique)
 ```
 
 `run_flexdemo_tests.py` exécute les **vrais fichiers** `FlexDemoState.4dm`, `FlexLayout.4dm` et `FlexEngine.4dm` avec
@@ -197,7 +323,11 @@ flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, p
 (aucune bande de gap ne recouvre un item, tous les items visibles sont placés). La section 10 couvre `minHeight` /
 `maxHeight` (dont min > max et l'axe principal vertical), `width` / `height` / `padding` en % (dont 150 % et un padding de
 60 %), des conteneurs de taille 0, les fonctions pures `limits`, `clampHeight`, `limitLines`, `resolvePercent`,
-`effectivePadding($cw)`, l'exemple 9 et 300 états aléatoires (aucune taille négative, min / max respectés).
+`effectivePadding($cw)`, l'exemple 9 et 300 états aléatoires (aucune taille négative, min / max respectés). La section 11 émule `Localized string` en lisant
+les **vrais** `.xlf` (`Resources/<langue>.lproj/FlexDemo.xlf`) et vérifie, dans les 5 langues : mêmes valeurs données au moteur
+et mêmes rects, aucune clé ni `%n` visible dans les textes, valeurs techniques de `margin auto` conservées, noms des 9 exemples
+distincts, menu de langue, clé absente (la clé s'affiche). Ces tests ne valent rien pour le comportement réel de `Localized string`
+ni des références `:xliff:` dans 4D.
 
 **Non testé** : *On Startup* (exécution, ordre avec l'ouverture de l'application), la barre de menus et le menu « Démo » déclaré dans `menus.json` (lecture du fichier par 4D, `SET MENU BAR(1)`, appel des méthodes par les entrées, raccourci Cmd/Ctrl+D), le bouton `fd_relaunch` et son raccourci, le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
 `OBJECT SET COORDINATES`), la liaison des contrôles aux propriétés de `Form`, les événements réellement reçus
@@ -262,6 +392,11 @@ page se recalcule pour un conteneur plus petit.
    est étroite, certains textes (légendes, JSON) sont tronqués ; si la fenêtre ne se réduit toujours pas, vérifier
    *Fixed Width / Fixed Height* et les valeurs *Minimum Width / Height* dans l'éditeur de formulaire.
 9. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
+10. **Langues** : jamais exécutées dans 4D — résolution des `:xliff:clé` du formulaire, des bulles d'aide, du titre de fenêtre et
+    des titres de menu, choix de la langue (système / `SET DATABASE LOCALIZATION(…; *)`), `FlexDemo_language` (`CANCEL` après
+    avoir lancé un nouveau process), `Localized string` dans un composant, rendu des textes allemands et espagnols (plus longs ;
+    le contrôle de longueur n'est qu'une estimation). Si les menus affichent `:xliff:fd_…`, 4D ne résout pas les références de
+    `menus.json` dans ce contexte : remplacer ces titres par du texte littéral.
 
 ## Constat sur AJUI_flex
 
