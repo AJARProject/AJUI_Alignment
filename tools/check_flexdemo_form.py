@@ -61,6 +61,17 @@ if not (order.index("fd_container") < order.index("fd_nested") < order.index("fd
 funcs = set(re.findall(r"^Function (\w+)", cls, re.M))
 for f in set(re.findall(r"Form\.(\w+)\(", code)):
     if f not in funcs: err("Form.%s() n'existe pas dans FlexDemoState" % f)
+# démarrage automatique et menu « Démo »
+st = os.path.join(ROOT, "DatabaseMethods", "onStartup.4dm")
+if not os.path.exists(st): err("DatabaseMethods/onStartup.4dm absent")
+else:
+    body = [l.strip() for l in open(st, encoding="utf-8").read().splitlines() if l.strip() and not l.strip().startswith("//")]
+    if body != ["FlexDemo_menuBar", "FlexDemo"]: err("onStartup : contenu inattendu %r" % body)
+mb = open(os.path.join(ROOT, "Methods", "FlexDemo_menuBar.4dm"), encoding="utf-8").read()
+for m in re.findall(r'SET MENU ITEM METHOD\(\$demo; -1; "(\w+)"\)', mb):
+    if m not in methods: err("menu : méthode %s introuvable" % m)
+if 'APPEND MENU ITEM($bar; "Démo"; $demo)' not in mb or mb.count("SET MENU ITEM METHOD") != 2: err("menu Démo")
+json.load(open(os.path.join(ROOT, "menus.json"), encoding="utf-8-sig"))   # menus.json (inchangé) reste du JSON valide
 print("%d objets, %d propriétés déclarées, %d fonctions" % (len(objs), len(props), len(funcs)))
 if errors:
     print("\n".join("ERREUR: " + e for e in errors)); sys.exit(1)

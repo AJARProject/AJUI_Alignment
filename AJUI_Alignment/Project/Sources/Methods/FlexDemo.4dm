@@ -2,6 +2,7 @@
 // FlexDemo — ouvre le formulaire de démonstration interactive FlexDemo (AJUI_flex via cs.flex.FlexLayout).
 // Même schéma que launch_flexboxFormTest : sans paramètre, la méthode se relance dans un nouveau process ;
 // dans ce process, elle ouvre une fenêtre et affiche le formulaire (DIALOG).
+// Lancement : méthode projet (menu « Démo » > FlexDemo, ou On Startup) — voir docs/fr/flexdemo.md.
 // L'objet passé à DIALOG est une instance de cs.FlexDemoState : c'est lui que Form renvoie dans le formulaire.
 #DECLARE($inProcess : Boolean)
 
@@ -10,6 +11,7 @@ If (Count parameters=0)
 	SHOW PROCESS($pid)
 	BRING TO FRONT($pid)
 Else 
+	FlexDemo_menuBar  // la barre de menus (avec le menu « Démo ») est propre à chaque process
 	var $win : Integer:=Open form window("FlexDemo"; Plain form window)
 	DIALOG("FlexDemo"; cs.FlexDemoState.new())
 	CLOSE WINDOW($win)

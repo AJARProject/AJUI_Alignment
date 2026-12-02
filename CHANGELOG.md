@@ -14,7 +14,7 @@ Added
 - `dependencies.json` (AJUI_flex), class store namespace `alignment`.
 - `tests/run_tests.py` (mini4d, vs a transcription of the original engine), `AlignmentTests_run` (4D, not yet run).
 - Hardened `.gitignore`.
-- `FlexDemo`: interactive demo form for AJUI_flex (`Forms/FlexDemo`, shared method `FlexDemo`, class `cs.FlexDemoState`), docs in `docs/fr/flexdemo.md`, `tests/run_flexdemo_tests.py` (mini4d), `tools/gen_flexdemo_form.py`, `tools/check_flexdemo_form.py`. Not run in 4D yet.
+- `FlexDemo`: interactive demo form (auto-started by the On Startup database method, menu "Démo" built by `FlexDemo_menuBar`) for AJUI_flex (`Forms/FlexDemo`, shared method `FlexDemo`, class `cs.FlexDemoState`), docs in `docs/fr/flexdemo.md`, `tests/run_flexdemo_tests.py` (mini4d), `tools/gen_flexdemo_form.py`, `tools/check_flexdemo_form.py`. Not run in 4D yet.
 
 Changed
 - `AJUI_Flexbox_apply` keeps its signature and definition format; it is now a thin wrapper.
