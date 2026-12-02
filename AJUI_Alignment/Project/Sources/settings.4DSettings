@@ -15,5 +15,6 @@
 		<database>
 			<misc standard_xpath="false"/>
 		</database>
+		<general component_classStore_name="alignment"/>
 	</com.4d>
 </preferences>

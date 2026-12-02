@@ -1,4 +1,4 @@
 ﻿{
-	"$comment": "The project file let you override the location for most folders",
-	"compatibilityVersion": 1840
+	"$comment": "AJUI_Alignment — 4D component (project mode), v21. Depends on AJUI_flex (see Sources/dependencies.json).",
+	"compatibilityVersion": 2000
 }
