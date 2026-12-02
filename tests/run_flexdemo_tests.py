@@ -312,7 +312,7 @@ check(rl is not None and rl["type"] == "button" and rl["method"] == "FlexDemo_on
 check('objectName="fd_relaunch"' in open(os.path.join(ROOT, "Methods", "FlexDemo_onControl.4dm"), encoding="utf-8").read(), "FlexDemo_onControl traite fd_relaunch")
 print("8. menus.json et bouton de relance : OK" if not fails else "8. ECHEC")
 
-# ============ 10. minHeight / maxHeight, width / height en %, padding en % ============
+# ============ 10. minHeight / maxHeight, width / height en %, padding en % =====
 # Moteur (AJUI_flex FlexEngine._item, _len, _box) : minHeight / maxHeight en px ; "NN%" de la taille INTÉRIEURE du conteneur
 # pour width / height ; padding "NN%" = % de la LARGEUR du conteneur sur les quatre côtés ; min l'emporte sur max (_clamp).
 def one(prop_setter, wrap="nowrap"):
@@ -432,6 +432,27 @@ for _t in range(N2):
         if _it["maxH"] > 0 and _it["minH"] <= _it["maxH"] and _r["height"] > _it["maxH"] + 1e-6: bad += 1
 print("10. minHeight / maxHeight, %% en width / height / padding, cas limites, %d états aléatoires : violations = %d" % (N2, bad))
 check(bad == 0, "des invariants min / max ou des tailles négatives sont violés (%d)" % bad)
+# 9. fenêtre redimensionnable dans les deux sens (propriétés du formulaire ; le comportement réel n'est pas testable hors 4D)
+check(frm["windowSizingX"] == "variable" and frm["windowSizingY"] == "variable", "fenêtre redimensionnable (sizing variable)")
+check(0 < frm["windowMinWidth"] <= 900 and 0 < frm["windowMinHeight"] <= 660, "taille minimale <= 900 × 660")
+check(frm["windowMinWidth"] < frm["width"] <= frm["windowMaxWidth"] and frm["windowMinHeight"] < frm["height"] <= frm["windowMaxHeight"], "min < taille d'ouverture <= max")
+check(frm["width"] <= 1280 and frm["height"] <= 800, "taille d'ouverture compatible avec un écran 1280 × 800")
+_o = frm["pages"][1]["objects"]
+check(_o["fd_container"]["sizingX"] == "grow" and _o["fd_container"]["sizingY"] == "grow", "le conteneur suit la fenêtre")
+check(frm["windowMinWidth"] - _o["fd_container"]["left"] - 10 >= 200, "zone de démo >= 200 px à la largeur minimale")
+check(all((o["left"] + o["width"]) <= frm["width"] and (o["top"] + o["height"]) <= frm["height"] for o in _o.values()), "tous les objets tiennent dans la fenêtre d'ouverture")
+check('Open form window("FlexDemo"; Plain form window' in open(os.path.join(ROOT, "Methods", "FlexDemo.4dm"), encoding="utf-8").read(), "fenêtre Plain form window")
+# On Resize : le calcul de mise en page lit la taille ACTUELLE du conteneur (un conteneur plus petit donne une mise en page plus petite)
+_save = CONT; _pos = []
+for _w, _h in ((760.0, 540.0), (300.0, 250.0), (900.0, 700.0)):
+    CONT = (640.0, 100.0, 640.0 + _w, 100.0 + _h)
+    S = new_state(); rects, b = do_layout(S); R = by_id(rects)
+    check(close(b["width"], _w) and close(b["height"], _h), "bounds suit la taille du conteneur %s × %s" % (_w, _h))
+    check(all(R["fd_item_%d" % i]["left"] + R["fd_item_%d" % i]["width"] <= 640.0 + _w + 1e-6 for i in range(1, 8)), "items dans le conteneur %s × %s" % (_w, _h))
+    _pos.append((R["fd_item_7"]["left"], R["fd_item_7"]["top"]))
+CONT = _save
+check(_pos[0] != _pos[1], "un conteneur plus petit donne une mise en page différente (On Resize) : %r" % (_pos,))
+print("9. fenêtre redimensionnable (propriétés du formulaire) : OK" if not fails else "9. ECHEC")
 
 print("\n%d contrôles, %d échec(s)" % (checks, fails))
 sys.exit(1 if fails else 0)
