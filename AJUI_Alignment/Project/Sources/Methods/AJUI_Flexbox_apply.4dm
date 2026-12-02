@@ -21,7 +21,13 @@ If ($flexbox.display#"flex")
 	return 
 End if 
 
-If ((Not(Bool($flexbox.itemsReady))) | ($flexbox._alignment=Null))
+// Comme l'ancien moteur, la définition est relue à chaque appel : si elle a changé (direction, wrap,
+// justifyContent, items…), l'instance est reconstruite (les objets sont remesurés).
+var $rebuild : Boolean:=(Not(Bool($flexbox.itemsReady))) || ($flexbox._alignment=Null)
+If (Not($rebuild))
+	$rebuild:=Not($flexbox._alignment.isCurrent($flexbox))
+End if 
+If ($rebuild)
 	$flexbox._alignment:=cs.Alignment.new($flexbox)
 	$flexbox.itemsReady:=True
 End if 

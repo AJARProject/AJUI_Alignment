@@ -11,7 +11,9 @@ import legacy_ref as L
 
 SRC = HERE + "/../AJUI_Alignment/Project/Sources/Classes/"
 FSRC = FLEX + "/Project/Sources/Classes/"
-m.MULTIWORD.append("ob remove")
+m.MULTIWORD.append("ob remove"); m.MULTIWORD.append("ob keys"); m.MULTIWORD.append("json stringify")
+m.EXTFN["ob keys"] = lambda o: list(o.keys())
+m.EXTFN["json stringify"] = lambda o: json.dumps(o, sort_keys=True)
 m.EXTFN["ob remove"] = lambda o, k: o.pop(k, None) and None
 def load(path):
     return m.Interp(m.Klass(path))
@@ -174,6 +176,23 @@ check(rects["c2"]["top"] == rects["c1"]["top"] + 20 + 6, rects["c2"])
 d0 = json.dumps(d, sort_keys=True)
 a2 = ali.new(d); ali.call(a2, "apply", [])
 check(json.dumps(d, sort_keys=True) == d0, "la définition ne doit pas être modifiée")
+
+# ============ 4. Régression : modification de la définition entre deux apply (boutons du formulaire de test) ============
+reset(); add("box", 400.0, 300.0, rect=(0, 0, 400, 300)); add("p", 50.0, 20.0); add("q", 60.0, 30.0)
+d = J({"id": "box", "display": "flex", "items": [{"id": "p"}, {"id": "q"}]})
+a = ali.new(d); r1 = {x["id"]: x for x in ali.call(a, "apply", [])}
+check(ali.call(a, "iscurrent", [d]) is True, "définition inchangée => isCurrent")
+d["_alignment"] = object(); d["itemsReady"] = True
+check(ali.call(a, "iscurrent", [d]) is True, "_alignment et itemsReady ignorés dans l'empreinte")
+del d["_alignment"]
+d["direction"] = "column"
+check(ali.call(a, "iscurrent", [d]) is False, "direction modifiée => isCurrent faux (sinon le bouton ne fait rien)")
+a = ali.new(d); r2 = {x["id"]: x for x in ali.call(a, "apply", [])}
+check(r1["q"]["left"] > r1["p"]["left"] and r1["q"]["top"] == r1["p"]["top"], r1)
+check(r2["q"]["top"] > r2["p"]["top"] and r2["q"]["left"] == r2["p"]["left"], r2)
+d["items"][1]["width"] = 123.0
+check(ali.call(a, "iscurrent", [d]) is False, "propriété d'un item modifiée => isCurrent faux")
+print("régression : changement de définition entre deux apply détecté")
 
 print(f"\n{checks - fails}/{checks} contrôles OK")
 sys.exit(1 if fails else 0)

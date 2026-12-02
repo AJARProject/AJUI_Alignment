@@ -15,6 +15,7 @@ property display : Text
 property distribution : Text
 property _skeleton : Collection
 property _style : Object
+property _signature : Text
 
 Class constructor($definition : Object)
 	This.model:=cs.AlignmentModel.new()
@@ -22,6 +23,7 @@ Class constructor($definition : Object)
 	This.display:=($definition.display=Null) ? "" : $definition.display
 	This.distribution:=($definition.distribution=Null) ? "equal" : $definition.distribution
 	This.layout:=Null
+	This._signature:=This.signature($definition)
 	If (This.display="flex")
 		This._style:=This.model.style($definition)
 		This._skeleton:=($definition.items=Null) ? [] : This.model.skeleton($definition.items)
@@ -36,6 +38,23 @@ Function refresh() : cs.Alignment
 		This._resolve(This.layout.items; This._style)
 	End if 
 	return This
+	
+	// Empreinte de la définition (sans les clés de travail _alignment et itemsReady).
+	// L'ancien moteur relisait la définition à chaque appel : le test d'un changement de direction, wrap,
+	// justifyContent, grow… avant apply() doit donc continuer à fonctionner (AJUI_Flexbox_apply s'en sert).
+Function signature($definition : Object) : Text
+	var $copy : Object:={}
+	var $key : Text
+	For each ($key; OB Keys($definition))
+		If (($key#"_alignment") && ($key#"itemsReady"))
+			$copy[$key]:=$definition[$key]
+		End if 
+	End for each 
+	return JSON Stringify($copy)
+	
+	// Vrai si la définition n'a pas changé depuis la construction de cette instance
+Function isCurrent($definition : Object) : Boolean
+	return (This._signature=This.signature($definition))
 	
 	// Calcule et applique la mise en page. Rend la liste à plat des rectangles (parents avant enfants).
 	// display autre que "flex" : ne fait rien (comme l'ancien AJUI_Flexbox_apply) et rend une collection vide.
