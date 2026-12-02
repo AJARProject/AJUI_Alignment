@@ -1,0 +1,37 @@
+# Changelog
+
+## 1.0.0 — 2026-12-02 (proposed version number)
+
+Rewrite on top of [AJUI_flex](https://github.com/minzirillo/AJUI_flex). See
+[the migration guide](docs/en/migration.md) for the breaking changes.
+
+Added
+- `cs.alignment.Alignment` (`new`, `apply`, `refresh`, `item`) and `cs.AlignmentModel` (pure translation).
+- Optional properties: `gap`, `rowGap`, `columnGap`, `alignItems`, `alignContent`, `distribution` (container);
+  `grow`, `shrink`, `basis`, `alignSelf`, `margin: "auto"` or object (item).
+- Missing features of the original table now work through AJUI_flex: `alignItems`, `alignContent`,
+  `row-reverse` / `column-reverse` / `wrap-reverse` handled by the engine.
+- `dependencies.json` (AJUI_flex), class store namespace `alignment`.
+- `tests/run_tests.py` (mini4d, vs a transcription of the original engine), `AlignmentTests_run` (4D, not yet run).
+- Hardened `.gitignore`.
+
+Changed
+- `AJUI_Flexbox_apply` keeps its signature and definition format; it is now a thin wrapper.
+- Project converted to 4D v21 (`compatibilityVersion` 2000), typed `#DECLARE` / `var` / classes instead of
+  `C_OBJECT` / `$1`.
+
+Removed
+- The hand-written engine and its helper methods; `ON ERR CALL` in the caller process; computed values written
+  into the definition.
+
+Fixed
+- Wrapped lines with different left and right margins (the original advanced by `marginLeft` twice).
+- Typos in `4D_Flex_Alignment_PROTO.json` (`heigh`, `maxHeigh`, `minHeigh`).
+
+Not verified
+- Nothing has been run in 4D (neither this component nor AJUI_flex 0.2.0).
+
+## Before 1.0.0
+
+Development version by AJAR (not versioned): `justifyContent`, `wrap`, `direction`, margins, padding, min/max
+sizes, nesting. `alignItems`, `alignContent` and `display: absolute` were not implemented.
