@@ -13,14 +13,32 @@ contrôles pour chaque fonction de [AJUI_flex](https://github.com/minzirillo/AJU
 
 ## Lancer
 
-Dans 4D v21, avec AJUI_flex déclaré dans `dependencies.json` (c'est déjà le cas) :
+Dans 4D v21, avec AJUI_flex déclaré dans `dependencies.json` (c'est déjà le cas), trois façons :
 
-```4d
-FlexDemo   // méthode projet partagée : nouveau process, fenêtre, DIALOG
-```
+1. **Automatiquement à l'ouverture** : la méthode base *On Startup*
+   `AJUI_Alignment/Project/Sources/DatabaseMethods/onStartup.4dm` installe la barre de menus puis lance `FlexDemo`.
+2. **Menu « Démo »** de la barre de menus (mode Application / *Test Application*) :
+   - **FlexDemo** → méthode projet `FlexDemo` ;
+   - **Formulaire de test** → méthode projet `launch_flexboxFormTest`.
+3. À la main : `FlexDemo` (méthode projet partagée : nouveau process, fenêtre, DIALOG).
+
+**Barre de menus.** `Methods/FlexDemo_menuBar.4dm` copie la barre existante « Menu Bar #1 » de `menus.json`
+(`Create menu("Menu Bar #1")`, fichier `menus.json` **inchangé** : Fichier, Édition, Mode restent en place), y ajoute le
+menu « Démo » (`APPEND MENU ITEM`, `SET MENU ITEM METHOD`) et l'installe avec `SET MENU BAR` pour le process courant.
+Elle est appelée par *On Startup* et par `FlexDemo` (chaque process a sa propre barre). Le menu est construit par le
+code, il n'apparaît donc pas dans l'éditeur de menus : je n'ai pas modifié `menus.json`, car la doc embarquée ne décrit
+pas les clés JSON d'une commande de menu associée à une méthode.
+
+**Important : ce projet est un composant.** 4D n'exécute pas la méthode *On Startup* d'un composant chargé par un
+projet hôte (`docs/Extensions/develop-components.md` : seules On Web Connection, On Web Authentication et
+On Host Database Event sont utilisables dans un composant). Le démarrage automatique et la barre de menus
+fonctionnent quand `AJUI_Alignment.4DProject` est **ouvert directement** (cas du test). Depuis un hôte, appeler
+`FlexDemo` (méthode partagée) depuis la méthode base ou un menu de l'hôte.
 
 | Fichier | Rôle |
 |---|---|
+| `DatabaseMethods/onStartup.4dm` | méthode base *On Startup* : `FlexDemo_menuBar` puis `FlexDemo` |
+| `Methods/FlexDemo_menuBar.4dm` | barre de menus = « Menu Bar #1 » + menu « Démo » (FlexDemo, Formulaire de test) |
 | `Methods/FlexDemo.4dm` | lance le formulaire (même schéma que `launch_flexboxFormTest`) |
 | `Forms/FlexDemo/form.4DForm` + `method.4dm` | le formulaire ; la méthode formulaire appelle `FlexDemo_refresh` sur `On Load` et `On Resize` |
 | `Methods/FlexDemo_onControl.4dm` | méthode commune des contrôles : `Form.change(nom)` puis `FlexDemo_refresh` |
@@ -130,7 +148,7 @@ marge auto, `order`, pourcentages, imbrication), annotations (8 combinaisons dir
 flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, padding), et 600 états aléatoires
 (aucune bande de gap ne recouvre un item, tous les items visibles sont placés).
 
-**Non testé** : le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
+**Non testé** : *On Startup* (exécution, ordre avec l'ouverture de l'application), la barre de menus et le menu « Démo » (`Create menu("Menu Bar #1")`, `SET MENU BAR`, appel des méthodes par les entrées), le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
 `OBJECT SET COORDINATES`), la liaison des contrôles aux propriétés de `Form`, les événements réellement reçus
 (`On Data Change` des curseurs et menus), le rendu (couleurs, polices, ordre des couches), `FlexDemo` (nouveau process).
 `tools/check_flexdemo_form.py` ne vérifie que la cohérence formulaire ↔ code.
@@ -152,7 +170,10 @@ flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, p
    formulaire et la méthode sont ceux du projet AJUI_Alignment ; en cas de collision de noms dans le projet hôte,
    renommer ceux-ci.
 6. **Syntaxe 4D jamais compilée** : classes `FlexDemoState`, méthodes `FlexDemo*`.
-7. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
+7. **Barre de menus** : si `Create menu("Menu Bar #1")` ne retrouve pas la barre, la barre obtenue ne contient que « Démo ».
+   Le menu n'est visible qu'en mode Application (*Test Application*), pas dans la barre du mode Design. La fenêtre FlexDemo
+   lancée par *On Startup* peut apparaître derrière d'autres fenêtres (`SHOW PROCESS` / `BRING TO FRONT` sont appelés).
+8. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
 
 ## Constat sur AJUI_flex
 
