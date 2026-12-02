@@ -44,7 +44,8 @@ for d in ("Methods",):
     for f in os.listdir(os.path.join(ROOT, d)):
         if f.startswith("FlexDemo"): code += open(os.path.join(ROOT, d, f), encoding="utf-8").read()
 code += cls
-for n in sorted(x for x in set(re.findall(r"\"(fd_\w+)\"", code)) if not x.endswith("_")):
+XKEY = re.compile(r"fd_(?:lbl|tip|sec|chk|btn|hlp|pre|mar|cap|lang|menu|win)_\w+$")   # clés XLIFF (tools/flexdemo_strings.py), pas des objets
+for n in sorted(x for x in set(re.findall(r"\"(fd_\w+)\"", code)) if not x.endswith("_") and not XKEY.match(x)):
     if n not in objs: err("objet cité dans le code mais absent du formulaire : " + n)
 for n in ("fd_item_%d" % i for i in range(1, 13)):
     if n not in objs: err("absent : " + n)
@@ -94,13 +95,13 @@ if [i["link"] for i in bar["items"]] != [32001, 32002, 32004, 32003]: err("menus
 for i in bar["items"]:
     if i["link"] not in links: err("menus.json : lien %s sans menu" % i["link"])
 titles = {m["link"]: m["title"] for m in mj["menus"]}
-if titles.get(32004) != "Démo": err("menus.json : menu Démo absent")
+if titles.get(32004) != ":xliff:fd_menu_demo": err("menus.json : menu Démo absent (titre = référence XLIFF :xliff:fd_menu_demo)")
 for m in mj["menus"]:
     for it in m["items"]:
         if set(it) - ATTESTED: err("menus.json : clé non attestée %s" % (set(it) - ATTESTED))
         if "method" in it and it["method"] not in methods: err("menus.json : méthode %s introuvable" % it["method"])
 demo = [it for m in mj["menus"] if m["link"] == 32004 for it in m["items"]]
-if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), ("Formulaire de test", "launch_flexboxFormTest")]: err("menus.json : entrées du menu Démo %r" % demo)
+if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest")]: err("menus.json : entrées du menu Démo %r" % demo)
 std = {m["link"]: m for m in mj["menus"] if m["link"] in (32002, 32003)}
 if [it["action"] for it in std[32003]["items"]] != ["design"] or len(std[32002]["items"]) != 9: err("menus.json : menus Édition / Mode modifiés")
 if [it.get("action") for it in [m for m in mj["menus"] if m["link"] == 32001][0]["items"]][-1] != "quit": err("menus.json : Quitter n'est plus la dernière entrée de Fichier")
@@ -119,6 +120,15 @@ else:
         if o["left"] + o["width"] > fw or o["top"] + o["height"] > fh:
             if o.get("visibility") != "hidden": err("%s dépasse la taille d'ouverture du formulaire" % n)
     # panneaux de contrôles à largeur fixe (à gauche du conteneur), zone de démo qui suit la fenêtre
+    # colonnes de contrôles (à gauche du conteneur) : tout doit rester visible à la hauteur MINIMALE de la fenêtre
+    for n, o in objs.items():
+        if o["left"] < objs["fd_container"]["left"] - 20 and o.get("visibility") != "hidden" and o["top"] + o["height"] > mnh:
+            err("%s dépasse la hauteur minimale de la fenêtre (%d > %d)" % (n, o["top"] + o["height"], mnh))
+    # textes visibles : référence XLIFF « :xliff:clé » (sauf noms de propriétés CSS / AJUI_flex et nombres, qui ne se traduisent pas)
+    if not str(form.get("windowTitle", "")).startswith(":xliff:"): err("windowTitle doit être une référence :xliff:")
+    for n, o in objs.items():
+        if o["type"] in ("button",) and not str(o.get("text", "")).startswith(":xliff:"): err("%s : titre de bouton non traduisible" % n)
+        if o.get("tooltip") and not str(o["tooltip"]).startswith(":xliff:") and o["tooltip"] not in ("flex-grow",): err("%s : bulle d'aide non traduisible : %s" % (n, o["tooltip"]))
     cont = objs["fd_container"]
     if cont.get("sizingX") != "grow" or cont.get("sizingY") != "grow": err("fd_container doit être grow / grow")
     if mnw - cont["left"] - 10 < 200 or mnh - cont["top"] - 10 < 200: err("zone de démo trop petite à la taille minimale")

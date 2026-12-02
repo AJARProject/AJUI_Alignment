@@ -13,6 +13,23 @@ SRC = HERE + "/../AJUI_Alignment/Project/Sources/Classes/"
 FSRC = FLEX + "/Project/Sources/Classes/"
 m.MULTIWORD.append("json stringify")
 m.EXTFN["json stringify"] = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+# ---- émulation de Localized string (les fichiers .xlf sont lus pour de vrai : Resources/<langue>.lproj/FlexDemo.xlf)
+import xml.etree.ElementTree as ET
+RES = HERE + "/../AJUI_Alignment/Resources/"
+LANG = {"code": "fr"}      # langue courante (SET DATABASE LOCALIZATION) : le français, langue de référence ; la section 11 teste les cinq
+LOADED = {}                                                   # langue → {resname: target}
+def xlf_table(lang):
+    if lang not in LOADED:
+        d = RES + lang + ".lproj/"
+        t = {}
+        for f in sorted(x for x in os.listdir(d) if x.endswith(".xlf")):   # 4D charge les .xlf par ordre alphabétique
+            for tu in ET.parse(d + f).getroot().iter("trans-unit"):    # les .xlf de 4D n'ont pas d'espace de noms par défaut
+                t[tu.get("resname")] = tu.findtext("target") or ""
+        LOADED[lang] = t
+    return LOADED[lang]
+m.MULTIWORD += ["localized string", "replace string"]
+m.EXTFN["localized string"] = lambda key: xlf_table(LANG["code"]).get(key, "")    # clé absente : "" (OK = 0)
+m.EXTFN["replace string"] = lambda src, old, new: src.replace(old, new)
 def load(path): return m.Interp(m.Klass(path))
 eng = load(FSRC + "FlexEngine.4dm"); lay = load(FSRC + "FlexLayout.4dm"); st = load(SRC + "FlexDemoState.4dm")
 m.CS["FlexEngine"] = m.ClassRef(eng); m.CS["FlexLayout"] = m.ClassRef(lay)
@@ -292,8 +309,10 @@ check(raw.startswith(b"\xef\xbb\xbf"), "menus.json garde son BOM")
 mj = json.loads(raw.decode("utf-8-sig"))
 byl = {mm["link"]: mm for mm in mj["menus"]}
 check([i["link"] for i in mj["bars"][0]["items"]] == [32001, 32002, 32004, 32003], "barre : Fichier, Édition, Démo, Mode")
-check(byl[32004]["title"] == "Démo" and [(i["title"], i["method"]) for i in byl[32004]["items"]] ==
-      [("FlexDemo", "FlexDemo"), ("Formulaire de test", "launch_flexboxFormTest")], "menu Démo : entrées et méthodes")
+check(byl[32004]["title"] == ":xliff:fd_menu_demo" and [(i["title"], i["method"]) for i in byl[32004]["items"]] ==
+      [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest")], "menu Démo : entrées (références XLIFF) et méthodes")
+_xr = lambda ref: xlf_table("fr")[ref[len(":xliff:"):]]
+check(_xr(byl[32004]["title"]) == "Démo" and _xr(byl[32004]["items"][1]["title"]) == "Formulaire de test", "menu Démo : les références XLIFF se résolvent en français comme avant")
 check(byl[32001]["items"][0] == {"title": "FlexDemo", "method": "FlexDemo"} and byl[32001]["items"][-1].get("action") == "quit", "Fichier : FlexDemo ajouté, Quitter conservé")
 check([i.get("action") for i in byl[32003]["items"]] == ["design"] and len(byl[32002]["items"]) == 9, "Édition et Mode intacts")
 frm = json.load(open(os.path.join(ROOT, "Forms", "FlexDemo", "form.4DForm"), encoding="utf-8-sig"))
@@ -453,6 +472,57 @@ for _w, _h in ((760.0, 540.0), (300.0, 250.0), (900.0, 700.0)):
 CONT = _save
 check(_pos[0] != _pos[1], "un conteneur plus petit donne une mise en page différente (On Resize) : %r" % (_pos,))
 print("9. fenêtre redimensionnable (propriétés du formulaire) : OK" if not fails else "9. ECHEC")
+
+# 11. langues : mêmes calculs dans les cinq langues, aucune clé ni %n visible, valeurs techniques intactes ---------------
+import re
+_code0 = LANG["code"]; _ref = {}
+LANGS = sorted(d[:-6] for d in os.listdir(RES) if d.endswith(".lproj"))
+check(LANGS == ["de", "en", "es", "fr", "it"], "cinq dossiers .lproj : %r" % (LANGS,))
+for lg in ["fr"] + [x for x in LANGS if x != "fr"]:     # le français (référence) d'abord
+    LANG["code"] = lg
+    S = new_state()
+    check(len(S["mPreset"]["values"]) == 9 and len(set(S["mPreset"]["values"])) == 9 and all(v and not v.startswith("fd_") for v in S["mPreset"]["values"]), "%s : 9 noms d'exemples distincts" % lg)
+    check(len(S["mMarginAuto"]["values"]) == 7 and S["mMarginAuto"]["keys"] == ["none", "left", "right", "top", "bottom", "left+right", "top+bottom"], "%s : margin auto : valeurs techniques conservées" % lg)
+    check(all(v and not v.startswith("fd_") for v in S["mMarginAuto"]["values"]), "%s : margin auto : textes traduits" % lg)
+    menu_set(S, "mMarginAuto", "left+right"); check(menu_val(S, "mMarginAuto") == "left+right" and S["mMarginAuto"]["index"] == 5.0, "%s : sélection par valeur technique" % lg)
+    S["items"][0]["marginAuto"] = "left+right"; call(S, "load"); _d = call(S, "itemDescriptor", 1.0); _ref.setdefault("desc", _d); check(_d == _ref["desc"] and _d["margin"] != "left+right", "%s : descripteur de margin auto identique dans toutes les langues : %r" % (lg, _d))
+    # menus CSS : jamais traduits
+    check(S["mDirection"]["values"] == ["row", "row-reverse", "column", "column-reverse"] and "keys" not in S["mDirection"], "%s : valeurs CSS inchangées" % lg)
+    # langue du menu fd_lang
+    check(S["mLang"]["keys"] == ["auto", "fr", "it", "en", "de", "es"] and S["mLang"]["values"][0] not in ("", "fd_lang_auto"), "%s : menu de langue" % lg)
+    call(S, "setLanguage", "de"); check(call(S, "languageCode") == "de" and S["mLang"]["index"] == 4.0, "setLanguage(de)")
+    call(S, "setLanguage", "zz"); check(call(S, "languageCode") == "de", "code inconnu : sélection inchangée")
+    # le moteur reçoit exactement les mêmes valeurs dans toutes les langues
+    for _n in range(9):
+        S = new_state(); call(S, "preset", float(_n)); rects, b = do_layout(S)
+        sig = json.dumps([call(S, "containerStyle"), call(S, "layoutItems"), sorted((r["id"], round(r["left"], 3), round(r["top"], 3), round(r["width"], 3), round(r["height"], 3)) for r in rects)], sort_keys=True)
+        if lg == "fr": _ref[_n] = sig
+        check(sig == _ref[_n], "%s : exemple %d : style, items et rects identiques à ceux du français" % (lg, _n + 1))
+        L = call(S, "labels", rects, b)
+        bad = [(k, v) for k, v in L.items() if isinstance(v, str) and (re.search(r"fd_(?:lbl|tip|sec|chk|btn|hlp|pre|mar|cap|lang|menu|win)_", v) or re.search(r"%\d", v))]
+        check(not bad, "%s : exemple %d : aucune clé ni %%n dans les textes : %r" % (lg, _n + 1, bad))
+    # états variés : tous les textes calculés sont renseignés (sans clé brute)
+    for cfg in range(6):
+        S = new_state(); S["count"] = float([1, 3, 12, 5, 7, 2][cfg]); S["padPct"] = cfg % 2 == 1; S["splitGaps"] = cfg % 3 == 0
+        menu_set(S, "mDirection", ["row", "column", "row-reverse", "column-reverse", "row", "column"][cfg]); menu_set(S, "mWrap", ["wrap", "wrap-reverse", "nowrap", "wrap", "wrap", "wrap"][cfg])
+        S["items"][0].update(minH=60.0, maxH=45.0, widthPct=bool(cfg % 2), width=30.0); call(S, "load")
+        S["sel"] = float([1, 3, 12, 6, 7, 2][cfg]); call(S, "load")
+        rects, b = do_layout(S); L = call(S, "labels", rects, b)
+        check(all(isinstance(v, str) for v in L.values()) and not [k for k, v in L.items() if re.search(r"fd_(?:lbl|tip|sec|chk|btn|hlp|pre|mar|cap|lang|menu|win)_|%\d", v)], "%s : états variés %d : textes complets" % (lg, cfg))
+# fr : textes identiques à ceux d'avant la traduction (exemples) ; en : un échantillon traduit
+LANG["code"] = "fr"; S = new_state(); L = call(S, "labels", [], C)
+check(L["count"] == "items visibles : 7 / 12" and L["sel"] == "item sélectionné : 1" and L["selTitle"] == "ITEM SÉLECTIONNÉ : fd_item_1", (L["count"], L["sel"], L["selTitle"]))
+check(L["axMain"] == "Axe principal (row) : gauche → droite" and L["axGap"] == "gap : lignes 8 px / colonnes 8 px" and L["axPad"] == "padding : haut 10 droite 10 bas 10 gauche 10", (L["axMain"], L["axGap"], L["axPad"]))
+LANG["code"] = "en"; S = new_state(); L = call(S, "labels", [], C)
+check(L["count"] == "visible items: 7 / 12" and L["axMain"] == "Main axis (row): left → right" and L["axPad"] == "padding: top 10 right 10 bottom 10 left 10" and L["maxH"] == "maxHeight : none", (L["count"], L["axMain"], L["axPad"], L["maxH"]))
+LANG["code"] = "de"; S = new_state(); L = call(S, "labels", [], C)
+check(L["axCross"] == "Querachse: oben → unten" and S["mPreset"]["values"][1] == "Raster mit Zeilenumbruch", (L["axCross"], S["mPreset"]["values"][1]))
+# clé absente de tous les .xlf : _t renvoie la clé (Localized string renvoie "" avec OK = 0)
+LANG["code"] = "fr"; _saved = xlf_table("fr").pop("fd_lbl_none")
+S = new_state(); L = call(S, "labels", [], C); check(L["minH"] == "minHeight : fd_lbl_none", "clé manquante : la clé s'affiche (%r)" % L["minH"])
+xlf_table("fr")["fd_lbl_none"] = _saved
+LANG["code"] = _code0
+print("11. cinq langues : mêmes calculs, aucune clé ni %n visible, valeurs techniques intactes : OK" if not fails else "11. ECHEC")
 
 print("\n%d contrôles, %d échec(s)" % (checks, fails))
 sys.exit(1 if fails else 0)
