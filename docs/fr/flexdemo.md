@@ -91,6 +91,7 @@ les curseurs sont des objets `ruler` avec `continuousExecution` (la mise en page
 | Espaces séparés | case `rowGap / columnGap séparés` + curseurs `rowGap`, `columnGap` | `rowGap`, `columnGap` (priment sur `gap`) | 0 à 60 px |
 | Padding | curseur `padding` | `padding` (nombre) | 0 à 60 px |
 | Padding en objet | case `padding gauche × 3` | `padding: {top; right; bottom; left}` | `left` = 3 × padding |
+| Padding en % | case `padding en % de la largeur du conteneur` (le curseur `padding` devient un %) | `padding: "NN%"` (ou, avec `padding gauche × 3`, `{top: "NN%"; …; left: "MM%"}`) | 0 à 60 % de la **largeur** du conteneur, sur les quatre côtés |
 
 ### Items (descripteur de l'item sélectionné)
 
@@ -99,6 +100,9 @@ Le curseur `sel` choisit l'item 1 à 12 (cadre rose). Les réglages sont enregis
 | Fonctionnalité | Contrôle | Propriété | Valeurs |
 |---|---|---|---|
 | Taille naturelle | curseurs `width`, `height` | `width`, `height` | 20 à 250 / 20 à 120 px |
+| Largeur / hauteur en % | cases `width en %`, `height en %` (les curseurs `width` / `height` deviennent des %) | `width: "NN%"`, `height: "NN%"` | 20 à 250 % / 20 à 120 % de la taille **intérieure** du conteneur (taille définie, non étirée) |
+| Hauteur minimale | curseur `minH` | `minHeight` (px) | 0 (non défini) à 300 |
+| Hauteur maximale | curseur `maxH` | `maxHeight` (px) | 0 (aucun) à 300 ; si min > max, min l'emporte |
 | Croissance | curseur `grow` | `grow` | 0 à 5 |
 | Rétrécissement | curseur `shrink` | `shrink` | 0 à 5 |
 | Base | case `basis défini`, curseur `basis`, case `basis en %` | `basis` | absent (= `auto`), nombre, ou `"NN%"` |
@@ -123,7 +127,33 @@ Le curseur `sel` choisit l'item 1 à 12 (cadre rose). Les réglages sont enregis
 
 `+ item`, `− item` : nombre d'items. `Réinitialiser` : toutes les valeurs initiales. Menu **Exemples prédéfinis** (remplace
 tous les réglages) : barre d'outils avec marge auto, grille avec retour à la ligne, colonne centrée, proportions 1:2:1
-(`grow` + `basis: 0`), rétrécissement (`shrink`), `order`, pourcentages (`basis: "30%"` / `"70%"`), imbrication.
+(`grow` + `basis: 0`), rétrécissement (`shrink`), `order`, pourcentages (`basis: "30%"` / `"70%"`), imbrication, **hauteur min / max et pourcentages** (width 20 % et 35 %, minHeight 150 sur l'item 3, maxHeight 30 sur l'item 4, height 40 % sur l'item 5, padding 3 %).
+
+### Limites de hauteur et pourcentages : ce que le moteur supporte (sources)
+
+Vérifié dans les sources d'AJUI_flex (`/workspace/AJUI_flex-repo-2026-11-29`, v0.2.0) avant d'ajouter les contrôles :
+
+| Propriété | Supportée | Source AJUI_flex |
+|---|---|---|
+| `minHeight`, `maxHeight` (nombre ou `"NN%"`) | oui | `FlexEngine.4dm` l. 216-217 (`_len($d.minHeight; $ih; 0)` / `($d.maxHeight; $ih; INF)`) ; `docs/en/properties.md` l. 29-30 ; défaut min = 0, max = aucun |
+| `width`, `height` en `"NN%"` | oui, % de la taille intérieure du conteneur ; taille définie, donc non étirée | `FlexEngine.4dm` l. 219-220 (`_isPct`, `_len($d.width; $iw; -1)`) ; `docs/en/properties.md` l. 25 et 46 (« `width`/`height` and min/max resolve against the container's inner size ») |
+| `padding` en `"NN%"` (4 côtés) | oui, % de la **largeur** du conteneur | `FlexEngine.4dm` l. 21 (`cbW` = `$container.width`), l. 84 (`_box($s.padding; $cbW)`), l. 730-736 (`_box`) ; `docs/en/properties.md` l. 43 |
+| `padding` par côté `{top; right; bottom; left}`, chaque côté en nombre ou `"NN%"` | oui | `FlexEngine.4dm` l. 730-733 ; déjà utilisé par la case `padding gauche × 3` |
+| min > max | min l'emporte (comme CSS) | `FlexEngine.4dm` l. 770-781 (`_clamp` : max, puis min, puis ≥ 0) |
+| largeur / hauteur en % d'un conteneur dont la taille dépend du contenu (sous-conteneur) | compté 0 | `docs/en/properties.md` l. 48-49 |
+
+Pourcentage > 100 : accepté, l'item déborde (sans `shrink`) ou est ramené par `shrink` (cas testé : `width: "150%"` = 1110 px
+sans shrink, 740 avec shrink dans un conteneur intérieur de 740). Conteneur de taille 0 : les pourcentages valent 0, aucune
+erreur (testé).
+
+**Non supporté par AJUI_flex (donc absent du formulaire, rien n'est simulé)** : `flex-basis: content`, mots-clés logiques
+`start` / `end`, `writing-mode`, `aspect-ratio`, enfants `position: absolute`, `visibility: collapse`
+(`docs/en/limitations.md`) ; `baseline` se comporte comme `flex-start` ; `minWidth` / `minHeight` valent 0 par défaut et
+non `auto` ; le moteur ne connaît pas `maxHeight: "none"` (on omet la propriété : le curseur à 0 = aucun).
+**Supporté par le moteur mais non exposé dans la démo** : `minWidth` / `maxWidth` / `minHeight` / `maxHeight` en `"NN%"`,
+`minHeight: "auto"`, `margin` en %, `gap` en %, `basis` en % pour le sous-conteneur, `padding` en % du sous-conteneur
+(fixe à 6 px). Les pourcentages de `height` d'un sous-conteneur ne sont pas non plus exposés (le sous-conteneur a une
+hauteur issue de son contenu).
 
 ## Annotations (case `Annotations`)
 
@@ -136,7 +166,12 @@ Objets de formulaire standard, repositionnés par `OBJECT SET COORDINATES` / `OB
 - **gap** : bandes rouges entre deux items consécutifs d'une même ligne (largeur = gap de l'axe principal), et entre
   deux lignes (gap transversal). Avec `justify-content: space-between`, la bande ne montre que le gap, pas l'espace
   ajouté par la répartition.
-- **padding** : cadre vert en pointillé = zone intérieure du conteneur (conteneur moins padding).
+- **padding** : cadre vert en pointillé = zone intérieure du conteneur (conteneur moins padding). Avec `padding en %`, les
+  quatre côtés valent N % de la **largeur** du conteneur (haut et bas aussi) ; le libellé donne la valeur en px. Si le padding
+  dépasse le conteneur, le cadre est borné au conteneur et devient vide (le moteur borne la zone intérieure à 0).
+- **minHeight / maxHeight** : deux traits horizontaux sur l'item sélectionné, à `top + minHeight` (turquoise) et
+  `top + maxHeight` (violet), un peu plus larges que l'item ; absents si la limite vaut 0. Indicatifs : ils sont mesurés depuis
+  le haut de l'item rendu.
 - **Item sélectionné** : cadre rose.
 
 Limites des annotations (approximation volontaire) :
@@ -159,12 +194,17 @@ mini4d, sur un faux formulaire. Il couvre : valeurs initiales, `change()` (borne
 imbrication), visibilité, positions calculées à la main (flex-start/end/center/space-between/stretch, grow 1:2:1,
 marge auto, `order`, pourcentages, imbrication), annotations (8 combinaisons direction × `wrap-reverse` pour les
 flèches, bandes de gap en ligne, en colonne, en wrap et avec `space-between`, padding), et 600 états aléatoires
-(aucune bande de gap ne recouvre un item, tous les items visibles sont placés).
+(aucune bande de gap ne recouvre un item, tous les items visibles sont placés). La section 10 couvre `minHeight` /
+`maxHeight` (dont min > max et l'axe principal vertical), `width` / `height` / `padding` en % (dont 150 % et un padding de
+60 %), des conteneurs de taille 0, les fonctions pures `limits`, `clampHeight`, `limitLines`, `resolvePercent`,
+`effectivePadding($cw)`, l'exemple 9 et 300 états aléatoires (aucune taille négative, min / max respectés).
 
 **Non testé** : *On Startup* (exécution, ordre avec l'ouverture de l'application), la barre de menus et le menu « Démo » déclaré dans `menus.json` (lecture du fichier par 4D, `SET MENU BAR(1)`, appel des méthodes par les entrées, raccourci Cmd/Ctrl+D), le bouton `fd_relaunch` et son raccourci, le contenu et l'acceptation de `form.4DForm` par 4D, les commandes de formulaire (`OBJECT SET VISIBLE`,
 `OBJECT SET COORDINATES`), la liaison des contrôles aux propriétés de `Form`, les événements réellement reçus
 (`On Data Change` des curseurs et menus), le rendu (couleurs, polices, ordre des couches), `FlexDemo` (nouveau process).
 `tools/check_flexdemo_form.py` ne vérifie que la cohérence formulaire ↔ code.
+Les traits minHeight / maxHeight (lignes `fd_limMin`, `fd_limMax`), les nouvelles cases et curseurs, leur disposition
+et la liaison `Form.sMinH` etc. ne sont pas non plus testés dans 4D.
 
 ## Risques connus
 

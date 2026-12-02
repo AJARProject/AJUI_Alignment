@@ -243,7 +243,7 @@ check(A["gapsMain"] == [] and A["padding"]["left"] == 640.0 + 15 and A["padding"
 print("6. annotations (axes, flèches, bandes de gap, padding)")
 
 # ============ 7. Exemples prédéfinis et état aléatoire : invariants ============
-for n in range(8):
+for n in range(9):
     S = new_state(); call(S, "preset", float(n)); rects, b = do_layout(S); A = call(S, "annotations", b, rects)
     check(len(rects) >= 1 and S["mPreset"]["index"] == -1.0, "preset %d se calcule" % n)
 rnd = random.Random(1202)
@@ -282,7 +282,7 @@ for t in range(N):
     check(all(("fd_item_%d" % i) in R for i in visible_leaf), "tous les items visibles sont placés")
     check(all(("fd_item_%d" % i) not in R for i in range(1, 13) if i not in visible_leaf), "aucun item masqué n'est placé")
     check(isinstance(L["styleJson"], str) and L["itemJson"].startswith("fd_item_1 :"), "textes d'information")
-print("7. 8 exemples + %d états aléatoires : bandes de gap sur un item = %d" % (N, overlaps))
+print("7. 9 exemples + %d états aléatoires : bandes de gap sur un item = %d" % (N, overlaps))
 check(overlaps == 0, "des bandes de gap recouvrent un item (%d)" % overlaps)
 
 # 8. menus.json (menu « Démo » déclaratif) et filet de sécurité du formulaire -----------------------------
@@ -311,6 +311,127 @@ rl = _find(frm, "fd_relaunch")
 check(rl is not None and rl["type"] == "button" and rl["method"] == "FlexDemo_onControl" and rl["shortcutAccel"] is True, "bouton fd_relaunch + raccourci")
 check('objectName="fd_relaunch"' in open(os.path.join(ROOT, "Methods", "FlexDemo_onControl.4dm"), encoding="utf-8").read(), "FlexDemo_onControl traite fd_relaunch")
 print("8. menus.json et bouton de relance : OK" if not fails else "8. ECHEC")
+
+# ============ 10. minHeight / maxHeight, width / height en %, padding en % ============
+# Moteur (AJUI_flex FlexEngine._item, _len, _box) : minHeight / maxHeight en px ; "NN%" de la taille INTÉRIEURE du conteneur
+# pour width / height ; padding "NN%" = % de la LARGEUR du conteneur sur les quatre côtés ; min l'emporte sur max (_clamp).
+def one(prop_setter, wrap="nowrap"):
+    S = new_state(); S["count"] = 1.0; menu_set(S, "mWrap", wrap); prop_setter(S["items"][0], S)
+    rects, b = do_layout(S); return S, by_id(rects)["fd_item_1"], rects, b
+def setit(**kw):
+    def f(it, S): it.update({k: (float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v) for k, v in kw.items()})
+    return f
+# -- descripteurs
+S = new_state(); S["items"][0].update(widthPct=True, width=25.0, heightPct=True, height=40.0, minH=20.0, maxH=90.0)
+check(call(S, "itemDescriptor", 1.0) == {"name": "fd_item_1", "width": "25%", "height": "40%", "grow": 0.0, "shrink": 1.0, "minHeight": 20.0, "maxHeight": 90.0}, call(S, "itemDescriptor", 1.0))
+check(call(S, "itemDescriptor", 2.0) == {"name": "fd_item_2", "width": 90.0, "height": 40.0, "grow": 0.0, "shrink": 1.0}, "item 2 inchangé (0 = non défini)")
+S = new_state(); S["padPct"] = True; S["padding"] = 5.0
+check(call(S, "containerStyle")["padding"] == "5%", call(S, "containerStyle"))
+S["padAsym"] = True
+check(call(S, "containerStyle")["padding"] == {"top": "5%", "right": "5%", "bottom": "5%", "left": "15%"}, call(S, "containerStyle"))
+# -- sélection : charger / enregistrer les nouvelles propriétés
+S = new_state(); S["sel"] = 3.0; call(S, "change", "fd_sel")
+S["sMinH"] = 55.0; S["sMaxH"] = 77.0; S["sWidthPct"] = True; S["sHeightPct"] = True; call(S, "change", "fd_minH")
+check(S["items"][2]["minH"] == 55.0 and S["items"][2]["maxH"] == 77.0 and S["items"][2]["widthPct"] is True and S["items"][2]["heightPct"] is True, "store() enregistre minH / maxH / %")
+S["sel"] = 1.0; call(S, "change", "fd_sel"); check(S["sMinH"] == 0.0 and S["sWidthPct"] is False, "l'item 1 n'est pas modifié")
+S["sel"] = 3.0; call(S, "change", "fd_sel"); check(S["sMinH"] == 55.0 and S["sMaxH"] == 77.0 and S["sWidthPct"] is True, "load() recharge minH / maxH / %")
+S["sWidthPct"] = False; call(S, "change", "fd_widthPct"); check(S["sWidth"] == 80.0 and S["items"][2]["widthPct"] is False, "bascule % -> px")
+S["sWidthPct"] = True; call(S, "change", "fd_widthPct"); check(S["sWidth"] == 25.0 and S["items"][2]["width"] == 25.0, "bascule px -> %")
+S["sHeightPct"] = False; call(S, "change", "fd_heightPct"); check(S["sHeight"] == 40.0, "bascule height % -> px")
+S["padPct"] = True; call(S, "change", "fd_padPct"); check(S["padding"] == 3.0, "padding en % : 3 par défaut")
+S["padPct"] = False; call(S, "change", "fd_padPct"); check(S["padding"] == 10.0, "padding en px : 10 par défaut")
+# -- logique pure
+S = new_state(); S["items"][0].update(minH=100.0, maxH=40.0)
+check(call(S, "limits", 1.0) == {"minH": 100.0, "maxH": 40.0, "conflict": True}, "min > max détecté")
+check(call(S, "clampHeight", 10.0, 1.0) == 100.0 and call(S, "clampHeight", 500.0, 1.0) == 100.0, "min l'emporte sur max")
+S["items"][0].update(minH=0.0, maxH=50.0)
+check(call(S, "limits", 1.0)["conflict"] is False and call(S, "clampHeight", 80.0, 1.0) == 50.0 and call(S, "clampHeight", 30.0, 1.0) == 30.0, "maxHeight seul")
+S["items"][0].update(minH=0.0, maxH=0.0); check(call(S, "clampHeight", 80.0, 1.0) == 80.0, "0 = non défini")
+check(call(S, "resolvePercent", 25.0, 740.0) == 185.0 and call(S, "resolvePercent", 150.0, 740.0) == 1110.0 and call(S, "resolvePercent", 50.0, 0.0) == 0.0, "resolvePercent")
+S = new_state(); S["padPct"] = True; S["padding"] = 5.0
+check(call(S, "effectivePadding", 760.0) == {"top": 38.0, "right": 38.0, "bottom": 38.0, "left": 38.0}, call(S, "effectivePadding", 760.0))
+S["padAsym"] = True; check(call(S, "effectivePadding", 760.0)["left"] == 114.0, "padding gauche × 3 en %")
+check(call(S, "effectivePadding", 0.0) == {"top": 0.0, "right": 0.0, "bottom": 0.0, "left": 0.0}, "conteneur de largeur 0")
+S = new_state(); check(call(S, "effectivePadding", 999.0) == {"top": 10.0, "right": 10.0, "bottom": 10.0, "left": 10.0}, "px : la largeur est ignorée")
+# -- le moteur AJUI_flex applique ces valeurs (chiffres calculés à la main)
+S, r, _, b = one(setit(widthPct=True, width=25)); check(close(r["width"], 185.0) and close(r["height"], 30.0), "width 25 %% de la largeur intérieure (760 - 2 × 10 = 740) = 185 : %r" % r)
+S, r, _, b = one(setit(widthPct=True, width=150, shrink=0)); check(close(r["width"], 1110.0), "width 150 %% (> 100) sans shrink : 1110, l'item déborde : %r" % r["width"])
+S, r, _, b = one(setit(widthPct=True, width=150)); check(close(r["width"], 740.0), "width 150 %% avec shrink 1 : ramené à la largeur intérieure 740 : %r" % r["width"])
+S, r, _, b = one(setit(heightPct=True, height=50)); check(close(r["height"], 260.0), "height 50 %% de la hauteur intérieure (540 - 20 = 520) = 260 : %r" % r["height"])
+S, r, _, b = one(setit(minH=100)); check(close(r["height"], 100.0) and close(r["width"], 60.0), "minHeight 100 relève la hauteur 30 : %r" % r["height"])
+S, r, _, b = one(setit(maxH=20)); check(close(r["height"], 20.0), "maxHeight 20 plafonne la hauteur 30 : %r" % r["height"])
+S, r, _, b = one(setit(minH=80, maxH=40)); check(close(r["height"], 80.0), "min 80 > max 40 : min l'emporte (80) : %r" % r["height"])
+S, r, _, b = one(setit(minH=10, maxH=200)); check(close(r["height"], 30.0), "hauteur 30 dans [10 ; 200] : inchangée")
+def col(it, S): it.update(minH=150.0, grow=1.0); menu_set(S, "mDirection", "column")
+S, r, _, b = one(col); check(close(r["height"], 150.0) or r["height"] > 150.0, "axe principal vertical : minHeight 150 respecté malgré grow/shrink : %r" % r["height"])
+def colmax(it, S): it.update(maxH=100.0, grow=1.0); menu_set(S, "mDirection", "column")
+S, r, _, b = one(colmax); check(close(r["height"], 100.0), "axe principal vertical : grow plafonné par maxHeight 100 : %r" % r["height"])
+# padding en %
+S = new_state(); S["count"] = 1.0; S["padPct"] = True; S["padding"] = 5.0; rects, b = do_layout(S); r = by_id(rects)["fd_item_1"]
+check(close(r["left"], 640 + 38.0) and close(r["top"], 100 + 38.0), "padding 5 %% = 38 px de la LARGEUR (haut aussi) : %r" % ((r["left"], r["top"]),))
+A = call(S, "annotations", b, rects); check(close(A["padding"]["left"], 678.0) and close(A["padding"]["top"], 138.0) and close(A["padding"]["right"], 1362.0) and close(A["padding"]["bottom"], 602.0), A["padding"])
+S["padAsym"] = True; rects, b = do_layout(S); r = by_id(rects)["fd_item_1"]; check(close(r["left"], 640 + 114.0), "padding gauche 15 %% = 114 : %r" % r["left"])
+# cas limites : padding > conteneur
+S = new_state(); S["count"] = 3.0; S["padPct"] = True; S["padding"] = 60.0; rects, b = do_layout(S); A = call(S, "annotations", b, rects); L = call(S, "labels", rects, b)
+check(all(r["width"] >= 0 and r["height"] >= 0 for r in rects), "padding 60 % : aucune taille négative")
+P = A["padding"]; check(P["right"] >= P["left"] and P["bottom"] >= P["top"] and P["left"] <= C["left"] + C["width"] and P["top"] <= C["top"] + C["height"], "cadre de padding borné au conteneur : %r" % P)
+check("60 % (= 456" in L["padding"], L["padding"])
+# cas limites : conteneur de taille 0
+_save = CONT
+for _dims in ((0.0, 0.0), (0.0, 300.0), (300.0, 0.0)):
+    CONT = (640.0, 100.0, 640.0 + _dims[0], 100.0 + _dims[1])
+    for _cfg in ("px", "pct", "limits"):
+        S = new_state(); S["count"] = 4.0
+        if _cfg == "pct":
+            S["padPct"] = True; S["padding"] = 5.0
+            for _k in range(3): S["items"][_k].update(widthPct=True, width=50.0, heightPct=True, height=50.0)
+        if _cfg == "limits":
+            S["items"][0].update(minH=40.0, maxH=20.0); S["items"][1].update(minH=500.0)
+        try:
+            rects, b = do_layout(S); A = call(S, "annotations", b, rects); L = call(S, "labels", rects, b); ok = True
+        except m.FourDError as e:
+            ok = False; print("erreur conteneur", _dims, _cfg, e)
+        check(ok and all(r["width"] >= 0 and r["height"] >= 0 for r in rects), "conteneur %s × %s (%s) : pas d'erreur, tailles >= 0" % (_dims + (_cfg,)))
+        if ok and _cfg == "limits" and _dims == (0.0, 0.0): check(close(by_id(rects)["fd_item_1"]["height"], 40.0), "min 40 l'emporte même dans un conteneur de hauteur 0")
+        if ok and _cfg == "pct" and _dims[0] == 0.0: check(all(close(by_id(rects)["fd_item_%d" % k]["width"], 0.0) for k in (1, 2, 3)), "width % d'un conteneur de largeur 0 = 0")
+CONT = _save
+# annotations des limites + textes
+S = new_state(); S["count"] = 1.0; S["items"][0].update(minH=60.0, maxH=45.0); call(S, "load"); rects, b = do_layout(S); r = by_id(rects)["fd_item_1"]
+LL = call(S, "limitLines", r, 1.0)
+check(close(LL["min"]["top"], r["top"] + 60.0) and close(LL["min"]["bottom"], r["top"] + 60.0) and close(LL["min"]["left"], r["left"] - 6) and close(LL["min"]["right"], r["left"] + r["width"] + 6), LL["min"])
+check(close(LL["max"]["top"], r["top"] + 45.0), LL["max"])
+L = call(S, "labels", rects, b); check(L["minH"] == "minHeight : 60 px" and "min > max" in L["maxH"], (L["minH"], L["maxH"]))
+S = new_state(); LL = call(S, "limitLines", {"left": 0.0, "top": 0.0, "width": 10.0, "height": 10.0}, 1.0); check(LL["min"] is None and LL["max"] is None, "pas de trait si 0")
+L = call(S, "labels", [], C); check(L["minH"] == "minHeight : aucun" and L["maxH"] == "maxHeight : aucun" and L["width"] == "width : 60 px" and L["padding"] == "padding : 10 px", L)
+S["items"][0].update(widthPct=True, width=30.0); call(S, "load"); L = call(S, "labels", [], C); check(L["width"].startswith("width : 30 % "), L["width"])
+# exemple 9 et état aléatoire sur les nouvelles propriétés
+S = new_state(); call(S, "preset", 8.0); rects, b = do_layout(S); R = by_id(rects); inner = 760 - 2 * 22.8
+check(close(R["fd_item_1"]["width"], inner * 0.20, 1e-3) and close(R["fd_item_2"]["width"], inner * 0.35, 1e-3), "exemple 9 : width 20 %% et 35 %% de %.1f" % inner)
+check(close(R["fd_item_3"]["height"], 150.0) and close(R["fd_item_4"]["height"], 30.0), "exemple 9 : minHeight 150 (3), maxHeight 30 (4)")
+check(close(R["fd_item_5"]["height"], (540 - 2 * 22.8) * 0.4, 1e-3), "exemple 9 : height 40 % de la hauteur intérieure")
+rnd2 = random.Random(2026); bad = 0; N2 = 300
+for _t in range(N2):
+    S = new_state(); S["count"] = float(rnd2.randint(1, 12)); S["padPct"] = rnd2.random() < 0.5; S["padding"] = float(rnd2.choice([0, 3, 10, 40, 60]))
+    S["padAsym"] = rnd2.random() < 0.3; menu_set(S, "mDirection", rnd2.choice(["row", "column", "row-reverse", "column-reverse"])); menu_set(S, "mWrap", rnd2.choice(["nowrap", "wrap", "wrap-reverse"]))
+    menu_set(S, "mAlignItems", rnd2.choice(["stretch", "flex-start", "center"]))
+    for it in S["items"]:
+        it["minH"] = float(rnd2.choice([0, 0, 20, 60, 200])); it["maxH"] = float(rnd2.choice([0, 0, 25, 70, 100]))
+        it["widthPct"] = rnd2.random() < 0.3; it["heightPct"] = rnd2.random() < 0.2
+        if it["widthPct"]: it["width"] = float(rnd2.choice([10, 25, 50, 100, 150]))
+        if it["heightPct"]: it["height"] = float(rnd2.choice([10, 30, 50, 100]))
+        it["grow"] = float(rnd2.choice([0, 0, 1])); it["shrink"] = float(rnd2.choice([0, 1, 1]))
+    try:
+        rects, b = do_layout(S); R = by_id(rects); A = call(S, "annotations", b, rects); L = call(S, "labels", rects, b)
+    except m.FourDError as e:
+        bad += 1; print("état aléatoire en échec :", e); continue
+    for _i in range(1, int(S["count"]) + 1):
+        _it = S["items"][_i - 1]; _r = R.get("fd_item_%d" % _i)
+        if _r is None: continue
+        if _r["width"] < -1e-6 or _r["height"] < -1e-6: bad += 1
+        if _it["minH"] > 0 and _r["height"] < _it["minH"] - 1e-6: bad += 1
+        if _it["maxH"] > 0 and _it["minH"] <= _it["maxH"] and _r["height"] > _it["maxH"] + 1e-6: bad += 1
+print("10. minHeight / maxHeight, %% en width / height / padding, cas limites, %d états aléatoires : violations = %d" % (N2, bad))
+check(bad == 0, "des invariants min / max ou des tailles négatives sont violés (%d)" % bad)
 
 print("\n%d contrôles, %d échec(s)" % (checks, fails))
 sys.exit(1 if fails else 0)

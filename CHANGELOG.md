@@ -15,6 +15,7 @@ Added
 - `tests/run_tests.py` (mini4d, vs a transcription of the original engine), `AlignmentTests_run` (4D, not yet run).
 - Hardened `.gitignore`.
 - `FlexDemo`: interactive demo form (auto-started by the On Startup database method, menu "Démo" declared in `menus.json` (Menu Bar #1, visible in Application mode / Test Application) + entry in "Fichier", `FlexDemo_menuBar` = `SET MENU BAR(1)` also on form On Load, "Ouvrir une autre fenêtre FlexDemo" button with shortcut) for AJUI_flex (`Forms/FlexDemo`, shared method `FlexDemo`, class `cs.FlexDemoState`), docs in `docs/fr/flexdemo.md`, `tests/run_flexdemo_tests.py` (mini4d), `tools/gen_flexdemo_form.py`, `tools/check_flexdemo_form.py`. Not run in 4D yet.
+- FlexDemo: `minHeight` / `maxHeight` (px), `width` / `height` as `"NN%"`, and `padding` as `"NN%"` (of the container width) — all supported by AJUI_flex (`FlexEngine` l. 21, 84, 216-220, 730) — with new controls (`minH`, `maxH`, `width en %`, `height en %`, `padding en %`), min/max annotation lines, pure functions `limits`, `clampHeight`, `limitLines`, `resolvePercent`, `effectivePadding($cw)`, preset 9, and tests (section 10, edge cases min > max, > 100 %, zero-size container). Unsupported properties are listed in `docs/fr/flexdemo.md`. Not run in 4D yet.
 
 Changed
 - `AJUI_Flexbox_apply` keeps its signature and definition format; it is now a thin wrapper.

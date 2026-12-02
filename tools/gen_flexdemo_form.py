@@ -59,24 +59,26 @@ ruler("fd_gap", "gap", "gap", A, 164, 0, 60, "gap : espace entre les items (lign
 check("fd_splitGaps", "splitGaps", "rowGap / columnGap séparés", A, 190, 280, "Remplace gap par rowGap (entre lignes) et columnGap (entre colonnes)")
 ruler("fd_rowGap", "rowGap", "rowGap", A, 214, 0, 60, "rowGap : espace entre les lignes (prime sur gap)")
 ruler("fd_columnGap", "columnGap", "columnGap", A, 240, 0, 60, "columnGap : espace entre les colonnes (prime sur gap)")
-ruler("fd_padding", "padding", "padding", A, 270, 0, 60, "padding du conteneur")
+ruler("fd_padding", "padding", "padding", A, 270, 0, 60, "padding du conteneur (px, ou % de la largeur du conteneur si la case ci-dessous est cochée)")
 check("fd_padAsym", "padAsym", "padding gauche × 3 (objet {top; right; bottom; left})", A, 296, 290, "Donne padding sous forme d'objet : left = 3 × padding")
 
-# ---- colonne A : items, exemples, affichage ---------------------------------------------------------
-label("sec_items", "ITEMS", A, 330, 280, bold=True, color="#1565C0")
-ruler("fd_count", "count", "count", A, 352, 1, 12, "Nombre d'items visibles (les autres sont masqués, donc ignorés)")
-ruler("fd_sel", "sel", "sel", A, 378, 1, 12, "Item dont les propriétés sont modifiées dans la colonne de droite")
-button("fd_add", "+ item", A, 408, 90, "Affiche un item de plus (jusqu'à 12)")
-button("fd_remove", "− item", A + 96, 408, 90, "Masque le dernier item")
-button("fd_reset", "Réinitialiser", A + 192, 408, 98, "Revient à toutes les valeurs initiales")
-label("sec_preset", "EXEMPLES PRÉDÉFINIS", A, 446, 280, bold=True, color="#1565C0")
-add("fd_preset", type="dropdown", dataSource="Form.mPreset", dataSourceTypeHint="object", left=A, top=468, width=288,
-    height=22, method=H, events=["onDataChange"], tooltip="Charge un exemple (remplace tous les réglages)", sizingX="fixed", sizingY="fixed")
-label("sec_display", "AFFICHAGE", A, 506, 280, bold=True, color="#1565C0")
-check("fd_annot", "annot", "Annotations (axes, gap, padding)", A, 528, 280, "Affiche ou masque les axes, les bandes de gap et le cadre de padding")
-label("hlp_1", "Redimensionne la fenêtre : la mise en page est recalculée (On Resize).", A, 560, 290, 30, size=11, color="#666666")
+check("fd_padPct", "padPct", "padding en % de la largeur du conteneur", A, 322, 290, "padding: \"NN%\" : chaque côté (haut et bas aussi) est un % de la LARGEUR du conteneur")
 
-button("fd_relaunch", "Ouvrir une autre fenêtre FlexDemo", A, 600, 288, "Relance FlexDemo dans un nouveau process (aussi : menu Démo > FlexDemo, Cmd/Ctrl+N dans ce formulaire)")
+# ---- colonne A : items, exemples, affichage ---------------------------------------------------------
+label("sec_items", "ITEMS", A, 356, 280, bold=True, color="#1565C0")
+ruler("fd_count", "count", "count", A, 378, 1, 12, "Nombre d'items visibles (les autres sont masqués, donc ignorés)")
+ruler("fd_sel", "sel", "sel", A, 404, 1, 12, "Item dont les propriétés sont modifiées dans la colonne de droite")
+button("fd_add", "+ item", A, 434, 90, "Affiche un item de plus (jusqu'à 12)")
+button("fd_remove", "− item", A + 96, 434, 90, "Masque le dernier item")
+button("fd_reset", "Réinitialiser", A + 192, 434, 98, "Revient à toutes les valeurs initiales")
+label("sec_preset", "EXEMPLES PRÉDÉFINIS", A, 472, 280, bold=True, color="#1565C0")
+add("fd_preset", type="dropdown", dataSource="Form.mPreset", dataSourceTypeHint="object", left=A, top=494, width=288,
+    height=22, method=H, events=["onDataChange"], tooltip="Charge un exemple (remplace tous les réglages)", sizingX="fixed", sizingY="fixed")
+label("sec_display", "AFFICHAGE", A, 532, 280, bold=True, color="#1565C0")
+check("fd_annot", "annot", "Annotations (axes, gap, padding, limites)", A, 554, 280, "Affiche ou masque les axes, les bandes de gap, le cadre de padding et les traits minHeight / maxHeight")
+label("hlp_1", "Redimensionne la fenêtre : la mise en page est recalculée (On Resize).", A, 586, 290, 30, size=11, color="#666666")
+
+button("fd_relaunch", "Ouvrir une autre fenêtre FlexDemo", A, 626, 288, "Relance FlexDemo dans un nouveau process (aussi : menu Démo > FlexDemo, Cmd/Ctrl+N dans ce formulaire)")
 objs["fd_relaunch"].update(shortcutAccel=True, shortcutKey="n")
 
 # ---- colonne B : item sélectionné -------------------------------------------------------------------
@@ -102,12 +104,18 @@ check("fd_nestedOn", "nested", "items 4 à 6 dans un sous-conteneur", B, 436, 29
 menu("fd_nestDir", "mNestDir", "direction", B, 462, "direction du sous-conteneur (gap 4, padding 6)", wlabel=90, wmenu=190)
 check("fd_nestGrow", "nestGrow", "sous-conteneur grow : 1", B, 490, 290, "grow du sous-conteneur dans le conteneur principal")
 
+label("sec_lim", "HAUTEUR MIN / MAX ET POURCENTAGES", B, 528, 290, bold=True, color="#1565C0")
+ruler("fd_minH", "sMinH", "minH", B, 550, 0, 300, "minHeight en px (0 : non défini). Trait turquoise sur le formulaire")
+ruler("fd_maxH", "sMaxH", "maxH", B, 576, 0, 300, "maxHeight en px (0 : aucun). Trait violet sur le formulaire. Si min > max, min l'emporte")
+check("fd_widthPct", "sWidthPct", "width en %", B, 604, 130, "width: \"NN%\" : % de la largeur intérieure du conteneur (taille définie, non étirée). Au-delà de 100 % l'item déborde ou rétrécit")
+check("fd_heightPct", "sHeightPct", "height en %", B + 140, 604, 130, "height: \"NN%\" : % de la hauteur intérieure du conteneur")
+
 # ---- zone de droite : légende, conteneur, annotations, items ----------------------------------------
 dyn("lbl_axMain", "Form.lbl.axMain", CL, 8, 370, 18, color="#1565C0", bold=True)
 dyn("lbl_axCross", "Form.lbl.axCross", CL + 380, 8, 380, 18, color="#E65100", bold=True)
 dyn("lbl_axGap", "Form.lbl.axGap", CL, 30, 370, 18, color="#C62828", size=11)
 dyn("lbl_axPad", "Form.lbl.axPad", CL + 380, 30, 380, 18, color="#2E7D32", size=11)
-label("hlp_legend", "Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné", CL, 54, 760, 18, size=11, color="#666666")
+label("hlp_legend", "Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné · traits turquoise / violet = minHeight / maxHeight de l'item", CL, 54, 760, 30, size=11, color="#666666")
 
 add("fd_container", type="rectangle", left=CL, top=CT, width=CW, height=CH, sizingX="grow", sizingY="grow",
     fill="#F4F6F8", stroke="#90A4AE", strokeWidth=1)
@@ -127,6 +135,8 @@ add("fd_axMainLine", type="line", left=CL, top=CT - 8, width=CW, height=1, strok
 add("fd_axCrossLine", type="line", left=CL - 8, top=CT, width=1, height=CH, stroke="#E65100", strokeWidth=3, sizingX="fixed", sizingY="fixed")
 dyn("fd_arrMain", "Form.lbl.arrMain", CL + CW - 14, CT - 15, 14, 14, color="#1565C0", size=11, align="center")
 dyn("fd_arrCross", "Form.lbl.arrCross", CL - 15, CT + CH - 14, 14, 14, color="#E65100", size=11, align="center")
+add("fd_limMin", type="line", left=CL, top=CT, width=40, height=1, stroke="#00897B", strokeWidth=3, sizingX="fixed", sizingY="fixed", visibility="hidden")
+add("fd_limMax", type="line", left=CL, top=CT, width=40, height=1, stroke="#6A1B9A", strokeWidth=3, sizingX="fixed", sizingY="fixed", visibility="hidden")
 add("fd_selFrame", type="rectangle", left=CL + 8, top=CT + 8, width=64, height=34, fill="transparent", stroke="#D81B60", strokeWidth=3)
 
 dyn("lbl_styleJson", "Form.lbl.styleJson", CL, CT + CH + 10, CW, 56, size=11, multiline=True, sizingX="grow", sizingY="move")

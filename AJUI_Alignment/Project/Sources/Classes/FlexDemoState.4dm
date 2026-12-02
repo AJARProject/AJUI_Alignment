@@ -29,6 +29,7 @@ property columnGap : Real
 property padding : Real
 property splitGaps : Boolean
 property padAsym : Boolean
+property padPct : Boolean
 property count : Real
 property sel : Real
 property nested : Boolean
@@ -44,6 +45,10 @@ property sBasisPct : Boolean
 property sMinW : Real
 property sMinAuto : Boolean
 property sMaxW : Real
+property sMinH : Real
+property sMaxH : Real
+property sWidthPct : Boolean
+property sHeightPct : Boolean
 property sMargin : Real
 property sOrder : Real
 property sHidden : Boolean
@@ -66,7 +71,7 @@ Function reset()
 	var $i : Integer
 	This.items:=[]
 	For ($i; 0; This.maxItems-1)
-		This.items.push({width: $w[$i]; height: $h[$i]; grow: 0; shrink: 1; basisOn: False; basis: 100; basisPct: False; minW: 0; minAuto: False; maxW: 0; margin: 0; marginAuto: "none"; order: 0; alignSelf: "auto"; hidden: False})
+		This.items.push({width: $w[$i]; height: $h[$i]; grow: 0; shrink: 1; basisOn: False; basis: 100; basisPct: False; minW: 0; minAuto: False; maxW: 0; minH: 0; maxH: 0; widthPct: False; heightPct: False; margin: 0; marginAuto: "none"; order: 0; alignSelf: "auto"; hidden: False})
 	End for 
 	This.mDirection:=This._menu(["row"; "row-reverse"; "column"; "column-reverse"]; "row")
 	This.mWrap:=This._menu(["nowrap"; "wrap"; "wrap-reverse"]; "wrap")
@@ -76,7 +81,7 @@ Function reset()
 	This.mMarginAuto:=This._menu(["none"; "left"; "right"; "top"; "bottom"; "left+right"; "top+bottom"]; "none")
 	This.mAlignSelf:=This._menu(["auto"; "stretch"; "flex-start"; "flex-end"; "center"; "baseline"]; "auto")
 	This.mNestDir:=This._menu(["row"; "row-reverse"; "column"; "column-reverse"]; "column")
-	This.mPreset:=This._menu(["Barre d'outils (marge auto)"; "Grille avec retour à la ligne"; "Colonne centrée"; "Proportions 1:2:1 (grow)"; "Rétrécissement (shrink)"; "Ordre (order)"; "Pourcentages (basis)"; "Imbrication (sous-conteneur)"]; "")
+	This.mPreset:=This._menu(["Barre d'outils (marge auto)"; "Grille avec retour à la ligne"; "Colonne centrée"; "Proportions 1:2:1 (grow)"; "Rétrécissement (shrink)"; "Ordre (order)"; "Pourcentages (basis)"; "Imbrication (sous-conteneur)"; "Hauteur min / max et pourcentages"]; "")
 	This.mPreset.index:=-1
 	This.gap:=8
 	This.rowGap:=8
@@ -84,6 +89,7 @@ Function reset()
 	This.padding:=10
 	This.splitGaps:=False
 	This.padAsym:=False
+	This.padPct:=False
 	This.count:=7
 	This.sel:=1
 	This.nested:=False
@@ -149,6 +155,10 @@ Function load()
 	This.sMinW:=$it.minW
 	This.sMinAuto:=$it.minAuto
 	This.sMaxW:=$it.maxW
+	This.sMinH:=$it.minH
+	This.sMaxH:=$it.maxH
+	This.sWidthPct:=$it.widthPct
+	This.sHeightPct:=$it.heightPct
 	This.sMargin:=$it.margin
 	This.sOrder:=$it.order
 	This.sHidden:=$it.hidden
@@ -167,6 +177,10 @@ Function store()
 	$it.minW:=Num(This.sMinW)
 	$it.minAuto:=This.sMinAuto
 	$it.maxW:=Num(This.sMaxW)
+	$it.minH:=Num(This.sMinH)
+	$it.maxH:=Num(This.sMaxH)
+	$it.widthPct:=This.sWidthPct
+	$it.heightPct:=This.sHeightPct
 	$it.margin:=Num(This.sMargin)
 	$it.order:=Num(This.sOrder)
 	$it.hidden:=This.sHidden
@@ -189,6 +203,14 @@ Function change($name : Text)
 			This._clampCount(Num(This.count)-1)
 		: ($name="fd_reset")
 			This.reset()
+		: ($name="fd_widthPct")  // bascule px <-> % : valeur de départ raisonnable (25 % ou 80 px)
+			This.sWidth:=This.sWidthPct ? 25 : 80
+			This.store()
+		: ($name="fd_heightPct")
+			This.sHeight:=This.sHeightPct ? 30 : 40
+			This.store()
+		: ($name="fd_padPct")  // padding en % de la largeur du conteneur (3 %) ou en px (10)
+			This.padding:=This.padPct ? 3 : 10
 		: ($name="fd_preset")
 			This.preset(Num(This.mPreset.index))
 		Else 
@@ -278,6 +300,21 @@ Function preset($n : Integer)
 			This.items[1].basisPct:=True
 			This.items[1].basis:=70
 			This._menuSet(This.mAlignItems; "stretch")
+		: ($n=8)  // hauteur min / max, width et height en %, padding en %
+			This._menuSet(This.mWrap; "nowrap")
+			This._menuSet(This.mAlignItems; "flex-start")
+			This.count:=5
+			This.gap:=8
+			This.padPct:=True
+			This.padding:=3
+			This.items[0].widthPct:=True
+			This.items[0].width:=20
+			This.items[1].widthPct:=True
+			This.items[1].width:=35
+			This.items[2].minH:=150
+			This.items[3].maxH:=30
+			This.items[4].heightPct:=True
+			This.items[4].height:=40
 		: ($n=7)  // imbrication : les items 4 à 6 forment un sous-conteneur en colonne
 			This._menuSet(This.mWrap; "nowrap")
 			This.count:=8
@@ -336,10 +373,19 @@ Function containerStyle() : Object
 	Else 
 		$s.gap:=Num(This.gap)
 	End if 
-	If (This.padAsym)
-		$s.padding:={top: $p; right: $p; bottom: $p; left: $p*3}
+	If (This.padPct)
+		// padding en % : chaque côté est un pourcentage de la LARGEUR du conteneur (FlexEngine._box ; docs/en/properties.md)
+		If (This.padAsym)
+			$s.padding:={top: String($p)+"%"; right: String($p)+"%"; bottom: String($p)+"%"; left: String($p*3)+"%"}
+		Else 
+			$s.padding:=String($p)+"%"
+		End if 
 	Else 
-		$s.padding:=$p
+		If (This.padAsym)
+			$s.padding:={top: $p; right: $p; bottom: $p; left: $p*3}
+		Else 
+			$s.padding:=$p
+		End if 
 	End if 
 	return $s
 	
@@ -357,6 +403,18 @@ Function itemDescriptor($i : Integer) : Object
 		Else 
 			$d.basis:=$it.basis
 		End if 
+	End if 
+	If ($it.widthPct)
+		$d.width:=String($it.width)+"%"
+	End if 
+	If ($it.heightPct)
+		$d.height:=String($it.height)+"%"
+	End if 
+	If ($it.minH>0)
+		$d.minHeight:=$it.minH
+	End if 
+	If ($it.maxH>0)
+		$d.maxHeight:=$it.maxH
 	End if 
 	If ($it.minAuto)
 		$d.minWidth:="auto"
@@ -449,9 +507,17 @@ Function effectiveGaps() : Object
 	End if 
 	return {row: Num(This.gap); column: Num(This.gap)}
 	
-	// Padding effectif {top; right; bottom; left}
-Function effectivePadding() : Object
+	// Pourcentage d'une référence : $v % de $ref (même formule que FlexEngine._len)
+Function resolvePercent($v : Real; $ref : Real) : Real
+	return ($v*$ref)/100
+	
+	// Padding effectif en px {top; right; bottom; left}. Avec padPct, la valeur est un % de la LARGEUR du conteneur
+	// ($cw) sur les quatre côtés, y compris haut et bas (FlexEngine._box appelé avec cbW = largeur du conteneur).
+Function effectivePadding($cw : Real) : Object
 	var $p : Real:=Num(This.padding)
+	If (This.padPct)
+		$p:=This.resolvePercent($p; Num($cw))
+	End if 
 	return {top: $p; right: $p; bottom: $p; left: This.padAsym ? ($p*3) : $p}
 	
 Function _has($list : Collection; $value : Text) : Boolean
@@ -530,8 +596,22 @@ Function annotations($c : Object; $rects : Collection) : Object
 	var $a : Object:={}
 	$a.axisMain:=This._axis($isRow ? $hLine : $vLine; $isRow; $mainForward)
 	$a.axisCross:=This._axis($isRow ? $vLine : $hLine; Not($isRow); $crossForward)
-	var $pad : Object:=This.effectivePadding()
+	var $pad : Object:=This.effectivePadding($c.width)
 	$a.padding:={left: $c.left+$pad.left; top: $c.top+$pad.top; right: $cr-$pad.right; bottom: $cb-$pad.bottom}
+	// padding plus grand que le conteneur (par exemple 60 % de la largeur) : le cadre reste dans le conteneur et
+	// devient vide (FlexEngine borne la largeur / hauteur intérieure à 0)
+	If ($a.padding.left>$cr)
+		$a.padding.left:=$cr
+	End if 
+	If ($a.padding.top>$cb)
+		$a.padding.top:=$cb
+	End if 
+	If ($a.padding.right<$a.padding.left)
+		$a.padding.right:=$a.padding.left
+	End if 
+	If ($a.padding.bottom<$a.padding.top)
+		$a.padding.bottom:=$a.padding.top
+	End if 
 	// bandes de gap
 	var $names : Collection:=This.topNames()
 	var $tops : Collection:=[]
@@ -613,6 +693,42 @@ Function annotations($c : Object; $rects : Collection) : Object
 	$a.gapsCross:=$cross
 	return $a
 	
+	// minHeight / maxHeight de l'item $i (0 = non défini). Si min > max, min l'emporte : FlexEngine._clamp applique
+	// d'abord le max puis le min (comme CSS).
+Function limits($i : Integer) : Object
+	var $it : Object:=This.items[$i-1]
+	var $min : Real:=Num($it.minH)
+	var $max : Real:=Num($it.maxH)
+	return {minH: $min; maxH: $max; conflict: (($min>0) && ($max>0) && ($min>$max))}
+	
+	// Hauteur après application des limites (même règle que FlexEngine._clamp : max d'abord, puis min, jamais < 0)
+Function clampHeight($h : Real; $i : Integer) : Real
+	var $l : Object:=This.limits($i)
+	var $r : Real:=$h
+	If (($l.maxH>0) && ($r>$l.maxH))
+		$r:=$l.maxH
+	End if 
+	If (($l.minH>0) && ($r<$l.minH))
+		$r:=$l.minH
+	End if 
+	If ($r<0)
+		$r:=0
+	End if 
+	return $r
+	
+	// Annotations des limites de hauteur de l'item $i dont le rect rendu est $r : un trait à top + minHeight
+	// (min) et un trait à top + maxHeight (max), un peu plus larges que l'item. Null si la limite n'est pas définie.
+Function limitLines($r : Object; $i : Integer) : Object
+	var $l : Object:=This.limits($i)
+	var $out : Object:={min: Null; max: Null}
+	If ($l.minH>0)
+		$out.min:={left: $r.left-6; top: $r.top+$l.minH; right: $r.left+$r.width+6; bottom: $r.top+$l.minH}
+	End if 
+	If ($l.maxH>0)
+		$out.max:={left: $r.left-6; top: $r.top+$l.maxH; right: $r.left+$r.width+6; bottom: $r.top+$l.maxH}
+	End if 
+	return $out
+	
 	// Axe : ligne + pointe de flèche (texte). $horizontal : la ligne est horizontale ; $forward : sens gauche→droite / haut→bas
 Function _axis($line : Object; $horizontal : Boolean; $forward : Boolean) : Object
 	var $arrow : Object
@@ -640,7 +756,7 @@ Function _senseText($horizontal : Boolean; $forward : Boolean) : Text
 	End if 
 	return $forward ? "haut → bas" : "bas → haut"
 	
-Function labels($rects : Collection) : Object
+Function labels($rects : Collection; $c : Object) : Object
 	var $l : Object:={}
 	var $it : Object:=This.selectedItem()
 	var $isRow : Boolean:=This._isRow()
@@ -648,19 +764,29 @@ Function labels($rects : Collection) : Object
 	var $mainForward : Boolean:=($dir="row") | ($dir="column")
 	var $crossForward : Boolean:=(This._menuValue(This.mWrap)#"wrap-reverse")
 	var $g : Object:=This.effectiveGaps()
-	var $pad : Object:=This.effectivePadding()
+	var $cw : Real:=($c=Null) ? 0 : Num($c.width)
+	var $pad : Object:=This.effectivePadding($cw)
 	var $i : Integer:=This._clampSel()
 	var $r : Object
 	var $found : Text:=""
 	$l.gap:="gap : "+String(Num(This.gap))+" px"
 	$l.rowGap:="rowGap : "+String(Num(This.rowGap))+" px"
 	$l.columnGap:="columnGap : "+String(Num(This.columnGap))+" px"
-	$l.padding:="padding : "+String(Num(This.padding))+" px"
+	If (This.padPct)
+		$l.padding:="padding : "+String(Num(This.padding))+" % (= "+String(Round($pad.top; 1))+" px)"
+	Else 
+		$l.padding:="padding : "+String(Num(This.padding))+" px"
+	End if 
 	$l.count:="items visibles : "+String(Num(This.count))+" / "+String(This.maxItems)
 	$l.sel:="item sélectionné : "+String($i)
 	$l.selTitle:="ITEM SÉLECTIONNÉ : "+This.itemName($i)
-	$l.width:="width : "+String(Num(This.sWidth))+" px"
-	$l.height:="height : "+String(Num(This.sHeight))+" px"
+	$l.width:="width : "+String(Num(This.sWidth))+(This.sWidthPct ? " % (du conteneur intérieur)" : " px")
+	$l.height:="height : "+String(Num(This.sHeight))+(This.sHeightPct ? " % (du conteneur intérieur)" : " px")
+	$l.minH:=(Num(This.sMinH)>0) ? ("minHeight : "+String(Num(This.sMinH))+" px") : "minHeight : aucun"
+	$l.maxH:=(Num(This.sMaxH)>0) ? ("maxHeight : "+String(Num(This.sMaxH))+" px") : "maxHeight : aucun"
+	If ((Num(This.sMinH)>0) && (Num(This.sMaxH)>0) && (Num(This.sMinH)>Num(This.sMaxH)))
+		$l.maxH:=$l.maxH+" (min > max : min l'emporte)"
+	End if 
 	$l.grow:="grow : "+String(Num(This.sGrow))
 	$l.shrink:="shrink : "+String(Num(This.sShrink))
 	If (This.sBasisOn)
@@ -680,7 +806,7 @@ Function labels($rects : Collection) : Object
 	$l.axMain:="Axe principal ("+$dir+") : "+This._senseText($isRow; $mainForward)
 	$l.axCross:="Axe transversal : "+This._senseText(Not($isRow); $crossForward)
 	$l.axGap:="gap : lignes "+String($g.row)+" px / colonnes "+String($g.column)+" px"
-	$l.axPad:="padding : haut "+String($pad.top)+" droite "+String($pad.right)+" bas "+String($pad.bottom)+" gauche "+String($pad.left)
+	$l.axPad:="padding : haut "+String(Round($pad.top; 1))+" droite "+String(Round($pad.right; 1))+" bas "+String(Round($pad.bottom; 1))+" gauche "+String(Round($pad.left; 1))+(This.padPct ? " (% de la largeur)" : "")
 	If (This.annot)
 		$l.arrMain:=This._axis({left: 0; top: 0; right: 0; bottom: 0}; $isRow; $mainForward).arrow.text
 		$l.arrCross:=This._axis({left: 0; top: 0; right: 0; bottom: 0}; Not($isRow); $crossForward).arrow.text

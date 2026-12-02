@@ -61,6 +61,16 @@ if not (order.index("fd_container") < order.index("fd_nested") < order.index("fd
 funcs = set(re.findall(r"^Function (\w+)", cls, re.M))
 for f in set(re.findall(r"Form\.(\w+)\(", code)):
     if f not in funcs: err("Form.%s() n'existe pas dans FlexDemoState" % f)
+# limites de hauteur, pourcentages (width / height / padding) : contrôles liés aux bonnes propriétés de Form
+for n, prop, typ in (("fd_minH", "sMinH", "ruler"), ("fd_maxH", "sMaxH", "ruler"), ("fd_widthPct", "sWidthPct", "checkbox"),
+                     ("fd_heightPct", "sHeightPct", "checkbox"), ("fd_padPct", "padPct", "checkbox")):
+    if n not in objs: err("absent : " + n)
+    elif objs[n]["type"] != typ or objs[n]["dataSource"] != "Form." + prop: err("%s : type / liaison inattendus" % n)
+for n in ("fd_limMin", "fd_limMax"):
+    if n not in objs or objs[n]["type"] != "line" or order.index(n) > order.index("fd_selFrame"): err("%s : ligne attendue avant fd_selFrame" % n)
+for n in ("fd_widthPct", "fd_heightPct", "fd_padPct"):
+    if n not in re.findall(r'\$name="(fd_\w+)"', cls): err("change() ne traite pas " + n)
+if objs["fd_minH"]["min"] != 0 or objs["fd_maxH"]["min"] != 0: err("minH / maxH : 0 = non défini")
 # démarrage automatique et menu « Démo »
 st = os.path.join(ROOT, "DatabaseMethods", "onStartup.4dm")
 if not os.path.exists(st): err("DatabaseMethods/onStartup.4dm absent")
