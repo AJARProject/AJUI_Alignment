@@ -1,0 +1,9 @@
+// Formulaire FlexDemo : démonstration interactive de AJUI_flex (voir docs/fr/flexdemo.md).
+// Form est une instance de cs.FlexDemoState (passée par la méthode FlexDemo). On Load et On Resize recalculent
+// la mise en page ; les contrôles appellent FlexDemo_onControl.
+Case of 
+	: (FORM Event.code=On Load)
+		FlexDemo_refresh
+	: (FORM Event.code=On Resize)
+		FlexDemo_refresh
+End case 
