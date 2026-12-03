@@ -112,7 +112,7 @@ for m in mj["menus"]:
         if set(it) - ATTESTED: err("menus.json : clé non attestée %s" % (set(it) - ATTESTED))
         if "method" in it and it["method"] not in methods: err("menus.json : méthode %s introuvable" % it["method"])
 demo = [it for m in mj["menus"] if m["link"] == 32004 for it in m["items"]]
-if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest"), (":xliff:fd_menu_xliffPro", "FlexDemo_xliffPro")]: err("menus.json : entrées du menu Démo %r" % demo)
+if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), (":xliff:fg_menu_guide", "FlexGuide"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest"), (":xliff:fd_menu_xliffPro", "FlexDemo_xliffPro")]: err("menus.json : entrées du menu Démo %r" % demo)
 std = {m["link"]: m for m in mj["menus"] if m["link"] in (32002, 32003)}
 if [it["action"] for it in std[32003]["items"]] != ["design"] or len(std[32002]["items"]) != 9: err("menus.json : menus Édition / Mode modifiés")
 if [it.get("action") for it in [m for m in mj["menus"] if m["link"] == 32001][0]["items"]][-1] != "quit": err("menus.json : Quitter n'est plus la dernière entrée de Fichier")

@@ -310,9 +310,9 @@ mj = json.loads(raw.decode("utf-8-sig"))
 byl = {mm["link"]: mm for mm in mj["menus"]}
 check([i["link"] for i in mj["bars"][0]["items"]] == [32001, 32002, 32004, 32003], "barre : Fichier, Édition, Démo, Mode")
 check(byl[32004]["title"] == ":xliff:fd_menu_demo" and [(i["title"], i["method"]) for i in byl[32004]["items"]] ==
-      [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest"), (":xliff:fd_menu_xliffPro", "FlexDemo_xliffPro")], "menu Démo : entrées (références XLIFF) et méthodes")
+      [("FlexDemo", "FlexDemo"), (":xliff:fg_menu_guide", "FlexGuide"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest"), (":xliff:fd_menu_xliffPro", "FlexDemo_xliffPro")], "menu Démo : entrées (références XLIFF) et méthodes")
 _xr = lambda ref: xlf_table("fr")[ref[len(":xliff:"):]]
-check(_xr(byl[32004]["title"]) == "Démo" and _xr(byl[32004]["items"][1]["title"]) == "Formulaire de test" and _xr(byl[32004]["items"][2]["title"]) == "Ouvrir XLIFF Pro", "menu Démo : les références XLIFF se résolvent en français comme avant")
+check(_xr(byl[32004]["title"]) == "Démo" and _xr(byl[32004]["items"][1]["title"]) == "Guide Flexbox" and _xr(byl[32004]["items"][2]["title"]) == "Formulaire de test" and _xr(byl[32004]["items"][3]["title"]) == "Ouvrir XLIFF Pro", "menu Démo : les références XLIFF se résolvent en français comme avant")
 # FlexDemo_xliffPro : la méthode existe, On Startup l'appelle, le lancement réel n'est pas exécutable hors 4D
 _xp = os.path.join(ROOT, "Methods", "FlexDemo_xliffPro.4dm")
 check(os.path.isfile(_xp) and 'EXECUTE METHOD("_4DPopXliff"' in open(_xp, encoding="utf-8").read() and os.path.isfile(os.path.join(ROOT, "Methods", "FlexDemo_xliffPro_onErr.4dm")), "FlexDemo_xliffPro + gestionnaire d'erreur")

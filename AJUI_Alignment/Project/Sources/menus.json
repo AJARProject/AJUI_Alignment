@@ -113,6 +113,10 @@
 					"shortcutKey": "D"
 				},
 				{
+					"title": ":xliff:fg_menu_guide",
+					"method": "FlexGuide"
+				},
+				{
 					"title": ":xliff:fd_menu_testForm",
 					"method": "launch_flexboxFormTest"
 				},
