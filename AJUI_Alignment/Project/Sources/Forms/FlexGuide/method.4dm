@@ -4,7 +4,7 @@
 Case of 
 	: (FORM Event.code=On Load)
 		FlexDemo_menuBar  // barre de menus du process du dialogue (SET MENU BAR ne vaut que pour le process courant)
-		// le menu « Langue » affiche la langue réellement utilisée par le composant (code ISO639-1 : "fr", "de"…)
+		// le popup Langue (fg_lang, à côté de Thème / Valeur) affiche la langue réellement utilisée (code ISO639-1 : "fr", "de"…)
 		Form.setLanguage(Lowercase(Substring(Get database localization(Current localization); 1; 2)))
 		FlexGuide_refresh
 	: (FORM Event.code=On Resize)

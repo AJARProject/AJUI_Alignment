@@ -27,8 +27,10 @@ Class constructor()
 	This.lbl:={}
 	This.topics:=[]
 	This._build()
-	// langue de l'interface : choix proposé dans le formulaire (valeurs affichées / codes de langue)
-	This.mLang:=This._menuK(["auto"; "fr"; "it"; "en"; "de"; "es"]; [This._t("fg_lang_auto"); "Français"; "Italiano"; "English"; "Deutsch"; "Español"]; "auto")
+	// popup Langue du formulaire (fg_lang) : les 5 langues, nom dans sa propre langue. La valeur initiale est
+	// "fr" ici ; On Load appelle setLanguage() avec Get database localization (Current localization), pour que le
+	// menu reflète la langue réellement utilisée (docs/commands-legacy/get-database-localization.md).
+	This.mLang:=This._menuK(["fr"; "en"; "it"; "de"; "es"]; ["Français"; "English"; "Italiano"; "Deutsch"; "Español"]; "fr")
 	$keys:=[]
 	$names:=[]
 	For each ($t; This.topics)

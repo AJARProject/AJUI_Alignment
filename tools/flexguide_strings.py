@@ -22,7 +22,6 @@ ROWS = [
     ("fg_btn_prev", "Form", "◄ Précédent", "◄ Previous", "◄ Precedente", "◄ Zurück", "◄ Anterior"),
     ("fg_btn_next", "Form", "Suivant ►", "Next ►", "Successivo ►", "Weiter ►", "Siguiente ►"),
     ("fg_cap_lang", "Form", "Langue", "Language", "Lingua", "Sprache", "Idioma"),
-    ("fg_lang_auto", "Form", "Automatique", "Automatic", "Automatica", "Automatisch", "Automático"),
     ("fg_hlp_resize", "Form", "Redimensionnez la fenêtre : la zone de démonstration suit, agrandie ou réduite.", "Resize the window: the demo area follows, larger or smaller.", "Ridimensionate la finestra: l'area dimostrativa segue, più grande o più piccola.", "Ändern Sie die Fenstergröße: Der Demobereich folgt, größer oder kleiner.", "Cambie el tamaño de la ventana: el área de demostración la sigue, más grande o más pequeña."),
     ("fg_tip_topic", "Tips", "Choisir la propriété (ou le cas pratique) à découvrir.", "Choose the property (or practical case) to explore.", "Scegliere la proprietà (o il caso pratico) da scoprire.", "Die Eigenschaft (oder den Praxisfall) auswählen.", "Elegir la propiedad (o el caso práctico) que explorar."),
     ("fg_tip_value", "Tips", "Changer la valeur : la mise en page est recalculée par AJUI_flex.", "Change the value: AJUI_flex recomputes the layout.", "Cambiare il valore: AJUI_flex ricalcola il layout.", "Den Wert ändern: AJUI_flex berechnet das Layout neu.", "Cambiar el valor: AJUI_flex recalcula la disposición."),

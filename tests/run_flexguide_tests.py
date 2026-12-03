@@ -320,7 +320,9 @@ for lg in ["fr"] + [x for x in LANGS if x != "fr"]:
     LANG["code"] = lg; S = new_state()
     names[lg] = S["mTopic"]["values"]
     check(len(S["mTopic"]["values"]) == 20 and len(set(S["mTopic"]["values"])) == 20, "%s : 20 thèmes distincts" % lg)
-    check(S["mLang"]["values"][0] == xlf_table(lg)["fg_lang_auto"], "%s : menu Langue" % lg)
+    check(S["mLang"]["keys"] == ["fr", "en", "it", "de", "es"] and S["mLang"]["values"] == ["Français", "English", "Italiano", "Deutsch", "Español"], "%s : popup Langue, 5 langues" % lg)
+    call(S, "setLanguage", lg)
+    check(call(S, "languageCode") == lg, "%s : setLanguage(%s) sélectionne cette langue (index initial selon la langue courante)" % (lg, lg))
     for t in topics:
         S = select(new_state(), t["id"]); lb = call(S, "labels", [])
         for k, v in lb.items():
@@ -336,6 +338,41 @@ for lg in LANGS:
 check(all(len({exp[lg][i] for lg in LANGS}) == 5 for i in range(20)), "chaque explication est différente dans les cinq langues")
 LANG["code"] = "fr"
 print("6. cinq langues : OK" if not fails else "6. ECHEC")
+
+# ============ 7. formulaire : popup Langue à côté de Thème / Valeur, 5 valeurs, pas de chevauchement ============
+frm = json.loads(open(SRC + "Forms/FlexGuide/form.4DForm", encoding="utf-8-sig").read())
+_o = frm["pages"][1]["objects"]
+mnw, mnh = frm["windowMinWidth"], frm["windowMinHeight"]
+check("fg_lang" in _o and "cap_lang" in _o, "popup Langue (fg_lang) et libellé cap_lang présents")
+check(_o["fg_lang"]["dataSource"] == "Form.mLang" and _o["fg_lang"].get("method") == "FlexGuide_onControl" and "onDataChange" in _o["fg_lang"].get("events", []), "fg_lang : lié à Form.mLang, On Data Change → FlexGuide_onControl")
+check(_o["fg_value"]["top"] < _o["fg_lang"]["top"] <= _o["fg_value"]["top"] + 30, "fg_lang juste sous le menu Valeur (à côté de Thème / Valeur)")
+check(_o["fg_lang"]["left"] == _o["fg_value"]["left"] and _o["fg_lang"]["width"] == _o["fg_value"]["width"], "fg_lang aligné sur fg_value")
+check(_o["fg_lang"]["left"] + _o["fg_lang"]["width"] <= mnw, "fg_lang tient dans windowMinWidth %d" % mnw)
+check(_o["fg_lang"]["top"] + _o["fg_lang"]["height"] <= mnh, "fg_lang tient dans windowMinHeight %d" % mnh)
+# 5 langues, noms dans leur propre langue, index initial = langue courante (setLanguage, comme On Load)
+S = new_state()
+check(S["mLang"]["keys"] == ["fr", "en", "it", "de", "es"], S["mLang"]["keys"])
+check(S["mLang"]["values"] == ["Français", "English", "Italiano", "Deutsch", "Español"], S["mLang"]["values"])
+check(call(S, "languageCode") == "fr", "valeur par défaut du constructeur : fr (avant On Load)")
+for i, lg in enumerate(["fr", "en", "it", "de", "es"]):
+    call(S, "setLanguage", lg)
+    check(call(S, "languageCode") == lg and S["mLang"]["index"] == float(i), "index initial selon la langue : %s → %d" % (lg, i))
+call(S, "setLanguage", "xx")
+check(call(S, "languageCode") == "es", "code inconnu : la sélection précédente est conservée")
+# aucun chevauchement dans la colonne gauche ; rien ne dépasse le minimum de fenêtre en fixed
+_left = [(n, o) for n, o in _o.items() if o.get("visibility") != "hidden" and o["left"] + o["width"] <= _o["fg_container"]["left"] - 10]
+_overlap = []
+for i, (n1, a) in enumerate(_left):
+    l1, t1, r1, b1 = a["left"], a["top"], a["left"] + a["width"], a["top"] + a["height"]
+    for n2, b in _left[i + 1:]:
+        l2, t2, r2, b2 = b["left"], b["top"], b["left"] + b["width"], b["top"] + b["height"]
+        if l1 < r2 and l2 < r1 and t1 < b2 and t2 < b1:
+            _overlap.append((n1, n2))
+check(not _overlap, "aucun chevauchement dans la colonne gauche : %r" % _overlap)
+_block = [n for n, o in _o.items() if o.get("visibility") != "hidden" and o["left"] + o["width"] > mnw and o.get("sizingX", "fixed") not in ("grow", "move")]
+check(not _block, "aucun objet fixe au-delà de windowMinWidth : %r" % _block)
+print("7. popup Langue (formulaire, 5 langues, placement, pas de chevauchement) : OK" if not fails else "7. ECHEC")
+
 
 print("\n%d contrôles, %d échec(s)" % (checks, fails))
 sys.exit(1 if fails else 0)

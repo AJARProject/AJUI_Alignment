@@ -92,6 +92,24 @@ for n, handler in (("fg_topic", "On Data Change"), ("fg_value", "On Data Change"
     ev = objs[n].get("events", [])
     if ("onDataChange" if "Data" in handler else "onClick") not in ev: err("%s : événement %s attendu" % (n, handler))
     if objs[n].get("method") != "FlexGuide_onControl": err("%s : méthode FlexGuide_onControl attendue" % n)
+# popup Langue à côté des menus Thème / Valeur (même colonne, juste sous Valeur), pas en bas du panneau
+if "fg_lang" not in objs or "cap_lang" not in objs: err("menu déroulant Langue (fg_lang) et son libellé (cap_lang) attendus")
+else:
+    if objs["fg_lang"].get("dataSource") != "Form.mLang": err("fg_lang doit être lié à Form.mLang")
+    if not (objs["fg_value"]["top"] < objs["fg_lang"]["top"] <= objs["fg_value"]["top"] + 30):
+        err("fg_lang doit être juste sous le menu Valeur (à côté des contrôles Thème / Valeur), trouvé top=%s après Valeur top=%s" % (objs["fg_lang"]["top"], objs["fg_value"]["top"]))
+    if objs["fg_lang"]["left"] != objs["fg_value"]["left"] or objs["fg_lang"]["width"] != objs["fg_value"]["width"]:
+        err("fg_lang doit être aligné sur fg_value (même left / width)")
+    if objs["fg_lang"]["left"] + objs["fg_lang"]["width"] > mnw:
+        err("fg_lang dépasse windowMinWidth %d (bloque la réduction)" % mnw)
+# aucun chevauchement entre objets visibles de la colonne gauche (à gauche du conteneur)
+left_col = [(n, o) for n, o in objs.items() if o.get("visibility") != "hidden" and o["left"] + o["width"] <= cont["left"] - 10]
+for i, (n1, a) in enumerate(left_col):
+    l1, t1, r1, b1 = a["left"], a["top"], a["left"] + a["width"], a["top"] + a["height"]
+    for n2, b in left_col[i + 1:]:
+        l2, t2, r2, b2 = b["left"], b["top"], b["left"] + b["width"], b["top"] + b["height"]
+        if l1 < r2 and l2 < r1 and t1 < b2 and t2 < b1:
+            err("%s chevauche %s ([%d,%d %d,%d] / [%d,%d %d,%d])" % (n1, n2, l1, t1, r1, b1, l2, t2, r2, b2))
 for f in ("FlexGuide", "FlexGuide_language", "FlexGuide_onControl", "FlexGuide_refresh"):
     if not os.path.isfile(os.path.join(SRC, "Methods", f + ".4dm")): err("méthode absente : " + f)
 launcher = open(os.path.join(SRC, "Methods", "FlexGuide.4dm"), encoding="utf-8").read()

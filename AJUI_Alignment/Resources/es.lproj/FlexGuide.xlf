@@ -36,189 +36,185 @@
           <source>Langue</source>
           <target>Idioma</target>
         </trans-unit>
-        <trans-unit id="8" resname="fg_lang_auto">
-          <source>Automatique</source>
-          <target>Automático</target>
-        </trans-unit>
-        <trans-unit id="9" resname="fg_hlp_resize">
+        <trans-unit id="8" resname="fg_hlp_resize">
           <source>Redimensionnez la fenêtre : la zone de démonstration suit, agrandie ou réduite.</source>
           <target>Cambie el tamaño de la ventana: el área de demostración la sigue, más grande o más pequeña.</target>
         </trans-unit>
       </group>
       <group resname="Menus">
-        <trans-unit id="10" resname="fg_menu_guide">
+        <trans-unit id="9" resname="fg_menu_guide">
           <source>Guide Flexbox</source>
           <target>Guía de Flexbox</target>
         </trans-unit>
       </group>
       <group resname="Tips">
-        <trans-unit id="11" resname="fg_tip_topic">
+        <trans-unit id="10" resname="fg_tip_topic">
           <source>Choisir la propriété (ou le cas pratique) à découvrir.</source>
           <target>Elegir la propiedad (o el caso práctico) que explorar.</target>
         </trans-unit>
-        <trans-unit id="12" resname="fg_tip_value">
+        <trans-unit id="11" resname="fg_tip_value">
           <source>Changer la valeur : la mise en page est recalculée par AJUI_flex.</source>
           <target>Cambiar el valor: AJUI_flex recalcula la disposición.</target>
         </trans-unit>
-        <trans-unit id="13" resname="fg_tip_prev">
+        <trans-unit id="12" resname="fg_tip_prev">
           <source>Thème précédent (après le premier : le dernier).</source>
           <target>Tema anterior (tras el primero: el último).</target>
         </trans-unit>
-        <trans-unit id="14" resname="fg_tip_next">
+        <trans-unit id="13" resname="fg_tip_next">
           <source>Thème suivant (après le dernier : le premier).</source>
           <target>Tema siguiente (tras el último: el primero).</target>
         </trans-unit>
-        <trans-unit id="15" resname="fg_tip_lang">
+        <trans-unit id="14" resname="fg_tip_lang">
           <source>Langue de l'interface ; la fenêtre est rouverte dans cette langue.</source>
           <target>Idioma de la interfaz; la ventana se vuelve a abrir en ese idioma.</target>
         </trans-unit>
       </group>
       <group resname="Messages">
-        <trans-unit id="16" resname="fg_grp_container">
+        <trans-unit id="15" resname="fg_grp_container">
           <source>Propriété du conteneur</source>
           <target>Propiedad del contenedor</target>
         </trans-unit>
-        <trans-unit id="17" resname="fg_grp_item">
+        <trans-unit id="16" resname="fg_grp_item">
           <source>Propriété d'un item</source>
           <target>Propiedad de un elemento</target>
         </trans-unit>
-        <trans-unit id="18" resname="fg_grp_case">
+        <trans-unit id="17" resname="fg_grp_case">
           <source>Cas pratique</source>
           <target>Caso práctico</target>
         </trans-unit>
-        <trans-unit id="19" resname="fg_status_ok">
+        <trans-unit id="18" resname="fg_status_ok">
           <source>Statut AJUI_flex : implémenté.</source>
           <target>Estado de AJUI_flex: implementado.</target>
         </trans-unit>
-        <trans-unit id="20" resname="fg_status_partial">
+        <trans-unit id="19" resname="fg_status_partial">
           <source>Statut AJUI_flex : partiel (valeur « baseline » non proposée, voir le texte).</source>
           <target>Estado de AJUI_flex: parcial (valor «baseline» no ofrecido, véase el texto).</target>
         </trans-unit>
-        <trans-unit id="21" resname="fg_lbl_index">
+        <trans-unit id="20" resname="fg_lbl_index">
           <source>Thème %1 sur %2</source>
           <target>Tema %1 de %2</target>
         </trans-unit>
-        <trans-unit id="22" resname="fg_lbl_css">
+        <trans-unit id="21" resname="fg_lbl_css">
           <source>Équivalent CSS : %1</source>
           <target>Equivalente CSS: %1</target>
         </trans-unit>
-        <trans-unit id="23" resname="fg_lbl_cssNone">
+        <trans-unit id="22" resname="fg_lbl_cssNone">
           <source>Équivalent CSS : (aucune propriété ajoutée)</source>
           <target>Equivalente CSS: (ninguna propiedad añadida)</target>
         </trans-unit>
-        <trans-unit id="24" resname="fg_lbl_targetContainer">
+        <trans-unit id="23" resname="fg_lbl_targetContainer">
           <source>La valeur choisie s'applique au conteneur (style).</source>
           <target>El valor elegido se aplica al contenedor (style).</target>
         </trans-unit>
-        <trans-unit id="25" resname="fg_lbl_targetItem">
+        <trans-unit id="24" resname="fg_lbl_targetItem">
           <source>La valeur choisie modifie l'item %1 (cadre rose).</source>
           <target>El valor elegido modifica el elemento %1 (marco rosa).</target>
         </trans-unit>
-        <trans-unit id="26" resname="fg_lbl_targetNested">
+        <trans-unit id="25" resname="fg_lbl_targetNested">
           <source>La valeur choisie modifie le style du groupe imbriqué %1 (cadre rose).</source>
           <target>El valor elegido modifica el estilo del grupo anidado %1 (marco rosa).</target>
         </trans-unit>
       </group>
       <group resname="Cas">
-        <trans-unit id="27" resname="fg_name_center">
+        <trans-unit id="26" resname="fg_name_center">
           <source>Cas : centrage</source>
           <target>Caso: centrado</target>
         </trans-unit>
-        <trans-unit id="28" resname="fg_name_toolbar">
+        <trans-unit id="27" resname="fg_name_toolbar">
           <source>Cas : barre d'outils</source>
           <target>Caso: barra de herramientas</target>
         </trans-unit>
-        <trans-unit id="29" resname="fg_name_columns">
+        <trans-unit id="28" resname="fg_name_columns">
           <source>Cas : colonnes</source>
           <target>Caso: columnas</target>
         </trans-unit>
-        <trans-unit id="30" resname="fg_name_cards">
+        <trans-unit id="29" resname="fg_name_cards">
           <source>Cas : grille de cartes</source>
           <target>Caso: cuadrícula de tarjetas</target>
         </trans-unit>
-        <trans-unit id="31" resname="fg_name_nested">
+        <trans-unit id="30" resname="fg_name_nested">
           <source>Cas : imbrication</source>
           <target>Caso: anidamiento</target>
         </trans-unit>
       </group>
       <group resname="Explications">
-        <trans-unit id="32" resname="fg_x_direction">
+        <trans-unit id="31" resname="fg_x_direction">
           <source>Définit l'axe principal : celui le long duquel les items se suivent. « row » (défaut) va de gauche à droite, « column » de haut en bas ; les variantes « -reverse » inversent le sens (l'ordre à l'écran, pas les numéros des items). L'axe transversal est l'axe perpendiculaire.</source>
           <target>Define el eje principal, a lo largo del cual se suceden los elementos. «row» (por defecto) va de izquierda a derecha, «column» de arriba abajo; las variantes «-reverse» invierten el sentido (el orden en pantalla, no los números de los elementos). El eje transversal es el perpendicular.</target>
         </trans-unit>
-        <trans-unit id="33" resname="fg_x_wrap">
+        <trans-unit id="32" resname="fg_x_wrap">
           <source>Décide si les items restent sur une seule ligne (« nowrap », défaut : ils rétrécissent selon leur shrink) ou passent à la ligne suivante quand la place manque (« wrap »). « wrap-reverse » empile les lignes dans le sens inverse, de bas en haut. Réduisez la fenêtre pour voir la différence.</source>
           <target>Decide si los elementos permanecen en una sola línea («nowrap», por defecto: se encogen según su shrink) o pasan a la línea siguiente cuando falta espacio («wrap»). «wrap-reverse» apila las líneas en sentido inverso, de abajo arriba. Reduzca la ventana para ver la diferencia.</target>
         </trans-unit>
-        <trans-unit id="34" resname="fg_x_justifyContent">
+        <trans-unit id="33" resname="fg_x_justifyContent">
           <source>Répartit l'espace libre sur l'axe principal. « flex-start » colle les items au début, « flex-end » à la fin, « center » les centre ; « space-between » met l'espace entre les items, « space-around » autour de chacun (demi-espace aux bords), « space-evenly » le répartit à parts égales, bords compris.</source>
           <target>Reparte el espacio libre a lo largo del eje principal. «flex-start» agrupa los elementos al principio, «flex-end» al final, «center» al centro; «space-between» pone el espacio entre los elementos, «space-around» alrededor de cada uno (medio espacio en los bordes), «space-evenly» lo reparte por igual, bordes incluidos.</target>
         </trans-unit>
-        <trans-unit id="35" resname="fg_x_alignItems">
+        <trans-unit id="34" resname="fg_x_alignItems">
           <source>Place les items sur l'axe transversal, à l'intérieur de leur ligne : « stretch » (défaut) les étire sur toute la ligne, « flex-start » / « flex-end » les colle en haut / en bas (en ligne), « center » les centre. « baseline » existe en CSS, mais AJUI_flex le traite comme « flex-start » : il n'est donc pas proposé ici.</source>
           <target>Coloca los elementos en el eje transversal, dentro de su línea: «stretch» (por defecto) los estira por toda la línea, «flex-start» / «flex-end» los sitúan arriba / abajo (en una fila), «center» los centra. «baseline» existe en CSS, pero AJUI_flex lo trata como «flex-start», por eso no se ofrece aquí.</target>
         </trans-unit>
-        <trans-unit id="36" resname="fg_x_alignContent">
+        <trans-unit id="35" resname="fg_x_alignContent">
           <source>Répartit les LIGNES entre elles sur l'axe transversal quand le conteneur est plus haut que leur total (il faut « wrap » et au moins deux lignes). « stretch » (défaut) agrandit les lignes ; les autres valeurs se lisent comme pour justifyContent, mais sur les lignes.</source>
           <target>Reparte las LÍNEAS entre sí en el eje transversal cuando el contenedor es más alto que su total (hace falta «wrap» y al menos dos líneas). «stretch» (por defecto) agranda las líneas; los demás valores se leen como en justifyContent, pero aplicados a las líneas.</target>
         </trans-unit>
-        <trans-unit id="37" resname="fg_x_gap">
+        <trans-unit id="36" resname="fg_x_gap">
           <source>Espace fixe entre les items (et entre les lignes en cas de « wrap »), en pixels ; un pourcentage est aussi accepté. Il ne s'ajoute pas aux bords du conteneur : pour cela, voir padding.</source>
           <target>Espacio fijo entre los elementos (y entre las líneas con «wrap»), en píxeles; también se admite un porcentaje. No se añade en los bordes del contenedor: para eso está padding.</target>
         </trans-unit>
-        <trans-unit id="38" resname="fg_x_rowColGap">
+        <trans-unit id="37" resname="fg_x_rowColGap">
           <source>rowGap fixe l'espace entre les lignes, columnGap l'espace entre les colonnes ; ils prennent le pas sur gap. Pour un conteneur en « row », columnGap sépare donc les items d'une même ligne et rowGap sépare les lignes.</source>
           <target>rowGap fija el espacio entre filas, columnGap el espacio entre columnas; ambos prevalecen sobre gap. En un contenedor «row», columnGap separa por tanto los elementos de una misma línea y rowGap separa las líneas.</target>
         </trans-unit>
-        <trans-unit id="39" resname="fg_x_padding">
+        <trans-unit id="38" resname="fg_x_padding">
           <source>Marge intérieure du conteneur, entre son bord et les items. Valeur unique (px), pourcentage de la LARGEUR du conteneur (aussi pour le haut et le bas, comme en CSS), ou objet {top; right; bottom; left} pour des côtés différents.</source>
           <target>Margen interior del contenedor, entre su borde y los elementos. Un solo valor (px), un porcentaje del ANCHO del contenedor (también para arriba y abajo, como en CSS) o un objeto {top; right; bottom; left} para lados distintos.</target>
         </trans-unit>
-        <trans-unit id="40" resname="fg_x_order">
+        <trans-unit id="39" resname="fg_x_order">
           <source>Change la position d'un item sans toucher à la liste : les items sont triés par « order » croissant (0 par défaut), à égalité dans l'ordre d'origine. Ici l'item 1 reçoit la valeur choisie ; une valeur négative le fait passer devant les autres.</source>
           <target>Cambia la posición de un elemento sin tocar la lista: los elementos se ordenan por «order» ascendente (0 por defecto); en caso de empate se conserva el orden original. Aquí el elemento 1 recibe el valor elegido; un valor negativo lo pone delante de los demás.</target>
         </trans-unit>
-        <trans-unit id="41" resname="fg_x_grow">
+        <trans-unit id="40" resname="fg_x_grow">
           <source>Part de l'espace libre que l'item absorbe (0 par défaut : aucune). L'espace restant est partagé entre les items proportionnellement à leur grow : un item à 2 reçoit deux fois plus qu'un item à 1. Ici les items 1 et 3 valent 1 ; changez la valeur de l'item 2.</source>
           <target>Parte del espacio libre que absorbe el elemento (0 por defecto: ninguna). El espacio restante se reparte entre los elementos en proporción a su grow: uno con 2 recibe el doble que uno con 1. Aquí los elementos 1 y 3 valen 1; cambie el valor del elemento 2.</target>
         </trans-unit>
-        <trans-unit id="42" resname="fg_x_shrink">
+        <trans-unit id="41" resname="fg_x_shrink">
           <source>Quand les items ne tiennent pas dans la ligne, ils rétrécissent ; shrink (1 par défaut) dit dans quelle proportion, pondérée par leur taille de base. 0 interdit à l'item de rétrécir. Ici les 5 items font 200 px : l'item 3 reçoit la valeur choisie.</source>
           <target>Cuando los elementos no caben en la línea, se encogen; shrink (1 por defecto) indica cuánto, ponderado por su tamaño base. 0 impide que el elemento se encoja. Aquí los 5 elementos miden 200 px: el elemento 3 recibe el valor elegido.</target>
         </trans-unit>
-        <trans-unit id="43" resname="fg_x_basis">
+        <trans-unit id="42" resname="fg_x_basis">
           <source>Taille de départ d'un item sur l'axe principal, avant répartition de l'espace libre : « auto » (défaut) reprend sa largeur (ou sa hauteur en colonne), un nombre est en pixels, « NN% » est un pourcentage de la taille du conteneur. L'item 2 reçoit la valeur choisie.</source>
           <target>Tamaño inicial de un elemento en el eje principal, antes de repartir el espacio libre: «auto» (por defecto) usa su ancho (o alto en columna), un número va en píxeles, «NN%» es un porcentaje del tamaño del contenedor. El elemento 2 recibe el valor elegido.</target>
         </trans-unit>
-        <trans-unit id="44" resname="fg_x_alignSelf">
+        <trans-unit id="43" resname="fg_x_alignSelf">
           <source>Remplace alignItems pour un seul item. « auto » (défaut) suit le conteneur ; les autres valeurs (« flex-start », « flex-end », « center », « stretch ») placent cet item seul sur l'axe transversal. « baseline » est traité comme « flex-start » par AJUI_flex : non proposé.</source>
           <target>Sustituye alignItems para un solo elemento. «auto» (por defecto) sigue al contenedor; los demás valores («flex-start», «flex-end», «center», «stretch») colocan ese elemento solo en el eje transversal. AJUI_flex trata «baseline» como «flex-start»: no se ofrece.</target>
         </trans-unit>
-        <trans-unit id="45" resname="fg_x_margin">
+        <trans-unit id="44" resname="fg_x_margin">
           <source>Marge extérieure d'un item. Un nombre (px) ou un pourcentage de la largeur du conteneur, ou « auto » : une marge auto absorbe l'espace libre, ce qui pousse l'item (margin-left auto = à droite) ou le centre (deux côtés auto). L'item 2 reçoit la valeur choisie.</source>
           <target>Margen exterior de un elemento. Un número (px), un porcentaje del ancho del contenedor o «auto»: un margen auto absorbe el espacio libre, lo que empuja el elemento (margin-left auto = a la derecha) o lo centra (ambos lados auto). El elemento 2 recibe el valor elegido.</target>
         </trans-unit>
-        <trans-unit id="46" resname="fg_x_minmax">
+        <trans-unit id="45" resname="fg_x_minmax">
           <source>Bornes de taille d'un item : minWidth / minHeight l'empêchent de descendre sous une valeur, maxWidth / maxHeight de la dépasser (px ou %). Elles s'appliquent après grow et shrink. Défaut : minWidth 0 (et non « auto » comme en CSS) ; « auto » reste possible. Item 2 modifié.</source>
           <target>Límites de tamaño de un elemento: minWidth / minHeight impiden que baje de un valor, maxWidth / maxHeight que lo supere (px o %). Se aplican después de grow y shrink. Por defecto: minWidth 0 (no «auto» como en CSS); «auto» sigue disponible. Se modifica el elemento 2.</target>
         </trans-unit>
-        <trans-unit id="47" resname="fg_x_center">
+        <trans-unit id="46" resname="fg_x_center">
           <source>Cas pratique : centrer un bloc dans son conteneur, horizontalement et verticalement. Il suffit de justifyContent « center » (axe principal) et alignItems « center » (axe transversal). Essayez les combinaisons.</source>
           <target>Caso práctico: centrar un bloque en su contenedor, en horizontal y en vertical. Basta con justifyContent «center» (eje principal) y alignItems «center» (eje transversal). Pruebe las combinaciones.</target>
         </trans-unit>
-        <trans-unit id="48" resname="fg_x_toolbar">
+        <trans-unit id="47" resname="fg_x_toolbar">
           <source>Cas pratique : une barre d'outils dont le dernier groupe est poussé à droite. Une marge « auto » à gauche de l'item 4 absorbe tout l'espace libre : les items 4 et 5 se retrouvent collés à droite, sans calculer de position.</source>
           <target>Caso práctico: una barra de herramientas cuyo último grupo se empuja a la derecha. Un margen «auto» a la izquierda del elemento 4 absorbe todo el espacio libre: los elementos 4 y 5 quedan pegados a la derecha, sin calcular posiciones.</target>
         </trans-unit>
-        <trans-unit id="49" resname="fg_x_columns">
+        <trans-unit id="48" resname="fg_x_columns">
           <source>Cas pratique : barre latérale, contenu et colonne d'info. Le contenu (item 2) a grow 1 et prend la place restante ; les deux autres gardent leur largeur. Passez la direction en « column » : les mêmes items s'empilent.</source>
           <target>Caso práctico: barra lateral, contenido y columna de información. El contenido (elemento 2) tiene grow 1 y ocupa el espacio restante; los otros dos conservan su ancho. Cambie la dirección a «column»: los mismos elementos se apilan.</target>
         </trans-unit>
-        <trans-unit id="50" resname="fg_x_cards">
+        <trans-unit id="49" resname="fg_x_cards">
           <source>Cas pratique : une grille de cartes qui passent à la ligne. wrap + gap + padding suffisent ; justifyContent règle la répartition de chaque ligne. Redimensionnez la fenêtre : le nombre de cartes par ligne s'adapte.</source>
           <target>Caso práctico: una cuadrícula de tarjetas que pasan a la línea siguiente. Bastan wrap + gap + padding; justifyContent regula el reparto de cada línea. Cambie el tamaño de la ventana: el número de tarjetas por línea se adapta.</target>
         </trans-unit>
-        <trans-unit id="51" resname="fg_x_nested">
+        <trans-unit id="50" resname="fg_x_nested">
           <source>Cas pratique : un conteneur dans un conteneur. Les items 3 à 5 forment un groupe (fg_nested) qui est lui-même un conteneur flex, avec son propre style ; AJUI_flex calcule tout l'arbre en un appel. Changez la direction du groupe.</source>
           <target>Caso práctico: un contenedor dentro de otro. Los elementos 3 a 5 forman un grupo (fg_nested) que es a su vez un contenedor flex con su propio estilo; AJUI_flex calcula todo el árbol en una sola llamada. Cambie la dirección del grupo.</target>
         </trans-unit>

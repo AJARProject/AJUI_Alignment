@@ -12,9 +12,17 @@ Il complète `FlexDemo` (docs/fr/flexdemo.md), qui est un banc d'essai libre où
 - Menu **Démo > Guide Flexbox** (mode Application : *Exécution › Tester l'application*), ou la méthode projet partagée
   `FlexGuide` (même schéma que `FlexDemo` : nouveau process, fenêtre redimensionnable 1100 × 640, minimum 900 × 600).
 - Dans la fenêtre : le menu **Thème** (ou les boutons ◄ ► ) choisit la propriété ; le menu **Valeur** change la valeur et
-  AJUI_flex recalcule la mise en page. À droite, le conteneur gris contient des blocs colorés numérotés ; sous lui,
-  `style : {…}` est le style passé à `cs.flex.FlexLayout.new(…)` et la ligne suivante le descripteur de l'item modifié
-  (cadre rose). À gauche : l'équivalent CSS, ce que la valeur modifie, l'explication et le statut dans AJUI_flex.
+  AJUI_flex recalcule la mise en page. Le menu **Langue** (juste sous Valeur) propose les cinq langues, chacune nommée
+  dans sa langue (Français, English, Italiano, Deutsch, Español) ; la valeur initiale est la langue courante du composant
+  (`Get database localization(Current localization)`, puis `Form.setLanguage`, docs/commands-legacy/get-database-localization.md).
+  Choisir une autre langue appelle `FlexGuide_language` : `SET DATABASE LOCALIZATION(code; *)` (le `*` limite le changement
+  à ce composant, docs/commands-legacy/set-database-localization.md), puis une nouvelle fenêtre FlexGuide s'ouvre et
+  l'ancienne se ferme (`CANCEL`). La commande ne traduit pas un formulaire déjà chargé, d'où la réouverture. Le thème et
+  la valeur en cours ne sont pas conservés (nouvelle instance de `cs.FlexGuideState`). Il n'y a pas d'entrée « Langue »
+  dans la barre de menus (menu Démo uniquement) : le choix se fait dans le formulaire.
+  À droite, le conteneur gris contient des blocs colorés numérotés ; sous lui, `style : {…}` est le style passé à
+  `cs.flex.FlexLayout.new(…)` et la ligne suivante le descripteur de l'item modifié (cadre rose). À gauche : l'équivalent
+  CSS, ce que la valeur modifie, l'explication et le statut dans AJUI_flex.
 - La zone de démonstration suit la fenêtre dans les deux sens (agrandir **et** réduire) : redimensionnez pour voir wrap,
   grow, shrink, space-between… réagir.
 
@@ -146,5 +154,7 @@ ajoutée à mini4d par le test). Ni AJUI_flex 0.2.0 ni ce composant n'ont été 
    conteneur et les blocs suivent dans les deux sens, plus de lignes quand la fenêtre est étroite. Même chose en hauteur
    (minimum 600).
 5. Thème `justifyContent` : parcourir les 6 valeurs ; `space-between` colle le premier et le dernier bloc aux bords.
-6. Menu **Langue** : English / Italiano / Deutsch / Español : la fenêtre se rouvre, titres, boutons et explications
-   traduits (JSON et noms de propriétés inchangés). Signaler tout texte tronqué ou clé `fg_…` affichée.
+6. Dans le formulaire, le menu **Langue** est juste sous **Valeur** (pas en bas du panneau). Il affiche la langue
+   courante. Choisir English, puis Italiano, Deutsch, Español : la fenêtre se rouvre traduite (titres, boutons,
+   explications) ; le JSON et les noms de propriétés restent inchangés ; le guide revient au thème 1 (l'état n'est pas
+   conservé). Signaler tout texte tronqué, toute clé `fg_…` affichée, ou un chevauchement avec Thème / Valeur.
