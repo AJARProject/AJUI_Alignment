@@ -77,7 +77,18 @@ st = os.path.join(ROOT, "DatabaseMethods", "onStartup.4dm")
 if not os.path.exists(st): err("DatabaseMethods/onStartup.4dm absent")
 else:
     body = [l.strip() for l in open(st, encoding="utf-8").read().splitlines() if l.strip() and not l.strip().startswith("//")]
-    if body != ["FlexDemo_menuBar", "FlexDemo"]: err("onStartup : contenu inattendu %r" % body)
+    if body != ["FlexDemo_menuBar", "FlexDemo_xliffPro(True)", "FlexDemo"]: err("onStartup : contenu inattendu %r" % body)
+xp = os.path.join(ROOT, "Methods", "FlexDemo_xliffPro.4dm")
+if not os.path.exists(xp): err("FlexDemo_xliffPro.4dm absent")
+else:
+    xt = open(xp, encoding="utf-8").read()
+    code = "\n".join(l for l in xt.splitlines() if not l.strip().startswith("//"))
+    for needle in ('COMPONENT LIST', '"4DPop XLIFF Pro"', 'EXECUTE METHOD("_4DPopXliff"', '.call(Null; "editor")',
+                   "Structure file#Structure file(*)", "$autoOpenAtStartup", "ON ERR CALL"):
+        if needle not in code: err("FlexDemo_xliffPro : il manque %r (point d'entrée documenté de XLIFF Pro / garde-fous)" % needle)
+    if 'EDITOR OPEN' in code or 'DIALOG("EDITOR"' in code:
+        err("FlexDemo_xliffPro : ne doit pas appeler EDITOR OPEN ni le formulaire EDITOR (méthodes non partagées)")
+if not os.path.exists(os.path.join(ROOT, "Methods", "FlexDemo_xliffPro_onErr.4dm")): err("FlexDemo_xliffPro_onErr.4dm absent")
 mb = "\n".join(l for l in open(os.path.join(ROOT, "Methods", "FlexDemo_menuBar.4dm"), encoding="utf-8").read().splitlines() if not l.strip().startswith("//"))
 if mb.strip() != "SET MENU BAR(1)": err("FlexDemo_menuBar : contenu inattendu %r" % mb)
 if "FlexDemo_menuBar" not in open(os.path.join(ROOT, "Forms", "FlexDemo", "method.4dm"), encoding="utf-8").read(): err("method.4dm n'appelle pas FlexDemo_menuBar sur On Load")
@@ -101,7 +112,7 @@ for m in mj["menus"]:
         if set(it) - ATTESTED: err("menus.json : clé non attestée %s" % (set(it) - ATTESTED))
         if "method" in it and it["method"] not in methods: err("menus.json : méthode %s introuvable" % it["method"])
 demo = [it for m in mj["menus"] if m["link"] == 32004 for it in m["items"]]
-if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest")]: err("menus.json : entrées du menu Démo %r" % demo)
+if [(it["title"], it["method"]) for it in demo] != [("FlexDemo", "FlexDemo"), (":xliff:fd_menu_testForm", "launch_flexboxFormTest"), (":xliff:fd_menu_xliffPro", "FlexDemo_xliffPro")]: err("menus.json : entrées du menu Démo %r" % demo)
 std = {m["link"]: m for m in mj["menus"] if m["link"] in (32002, 32003)}
 if [it["action"] for it in std[32003]["items"]] != ["design"] or len(std[32002]["items"]) != 9: err("menus.json : menus Édition / Mode modifiés")
 if [it.get("action") for it in [m for m in mj["menus"] if m["link"] == 32001][0]["items"]][-1] != "quit": err("menus.json : Quitter n'est plus la dernière entrée de Fichier")
