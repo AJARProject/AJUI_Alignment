@@ -59,6 +59,7 @@ mj = open(os.path.join(SRC, "menus.json"), encoding="utf-8-sig").read()
 builtin = set()
 for k in re.findall(r":xliff:(\w+)", mj):
     if k.startswith("fd_"): use(k, "menus.json")
+    elif k.startswith("fg_"): pass   # FlexGuide.xlf : vérifié par tools/check_flexguide.py
     else: builtin.add(k)             # CommonMenu* : clés intégrées de 4D, hors périmètre
 for f in glob.glob(os.path.join(SRC, "Classes", "*.4dm")) + glob.glob(os.path.join(SRC, "Methods", "*.4dm")):
     code = "\n".join(l for l in open(f, encoding="utf-8-sig").read().splitlines() if not l.strip().startswith("//"))
