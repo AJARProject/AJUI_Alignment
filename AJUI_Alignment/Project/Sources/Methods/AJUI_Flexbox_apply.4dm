@@ -1,135 +1,34 @@
 //%attributes = {"invisible":true,"shared":true}
-ON ERR CALL:C155("error_handler")
+// AJUI_Flexbox_apply ( $flexbox : Object )
+//
+// API historique de AJUI_Alignment, conservée : applique la définition (voir 4D_Flex_Alignment_PROTO.json)
+// aux objets du formulaire courant. À appeler sur On Resize.
+//
+// Réécriture : le calcul est fait par AJUI_flex (cs.flex), via cs.alignment.Alignment.
+//   - la première fois (ou si $flexbox.itemsReady n'est pas True) les objets sont mesurés et l'instance
+//     est mémorisée dans $flexbox._alignment ; ensuite seule la taille du conteneur est relue ;
+//   - pour forcer une remesure (libellé modifié) : $flexbox.itemsReady:=False, comme avant ;
+//   - la définition n'est plus enrichie des valeurs de calcul (coord, suggestedWidth, line, totalWidth…) ;
+//   - aucun ON ERR CALL n'est posé : l'ancienne version installait "error_handler" dans le process appelant.
+// display autre que "flex" : ne fait rien, comme avant.
 
-C_OBJECT:C1216($1;$flexbox;$item)
-C_COLLECTION:C1488($itemsNewCoord)
+#DECLARE($flexbox : Object)
 
-$flexbox:=$1
-
-If ($flexbox.display="flex")
-	If ($flexbox.items#Null:C1517)
-		If ($flexbox.items.length>0)
-			// We always start from the original coordinates of the items
-			// This collection contain the items with the calculated properties based on the definition
-			// This collection of items will be passed to different calculation method and will 
-			$itemsNewCoord:=New collection:C1472()
-			// Objects containing the max width and height for each lines
-			$flexbox.maxLineHeight:=New object:C1471()
-			$flexbox.maxLineWidth:=New object:C1471()
-			
-			// Initial preprocessing to prepare some calculated values that will be needed afterwards.
-			AJUI_Flexbox_prepareItems($flexbox)
-			
-			// =========================================================
-			// Direction
-			If (False:C215)
-				// ╔═══════════════════════════╗
-				// ║ row ────>                 ║
-				// ║                           ║
-				// ╚═══════════════════════════╝
-				// ╔═══════════════════════════╗
-				// ║         <──── row-reverse ║
-				// ║                           ║
-				// ╚═══════════════════════════╝
-				// ╔════════════╗
-				// ║ c          ║
-				// ║ o          ║
-				// ║ l          ║
-				// ║ u          ║
-				// ║ m          ║
-				// ║ n          ║
-				// ║ │          ║
-				// ║ │          ║
-				// ║ ⌄          ║
-				// ║            ║
-				// ╚════════════╝
-				// ╔════════════╗
-				// ║            ║
-				// ║ ⌃          ║
-				// ║ │          ║
-				// ║ │          ║
-				// ║ c          ║
-				// ║ o          ║
-				// ║ l          ║
-				// ║ u          ║
-				// ║ m          ║
-				// ║ n          ║
-				// ║ |          ║
-				// ║ r          ║
-				// ║ e          ║
-				// ║ v          ║
-				// ║ e          ║
-				// ║ r          ║
-				// ║ s          ║
-				// ║ e          ║
-				// ╚════════════╝
-				// =========================================================
-			End if 
-			// By default and if the direction is not defined
-			// The row direction is applied
-			If ($flexbox.direction=Null:C1517)
-				$flexbox.direction:="row"
-			End if 
-			AJUI_Flexbox_direction($flexbox;$itemsNewCoord)
-			// =========================================================
-			
-			
-			// =========================================================
-			// Wrap
-			Case of 
-				: ($flexbox.wrap="wrap")
-					fb_wrap_wrap($flexbox;$itemsNewCoord)
-				: ($flexbox.wrap="wrap-reverse")
-					fb_wrap_wrap_reverse($flexbox;$itemsNewCoord)
-				Else 
-					// By default and if the wrap is not defined
-					// The nowrap is applied
-					If ($flexbox.wrap=Null:C1517)
-						$flexbox.wrap:="nowrap"
-					End if 
-					fb_wrap_nowrap($flexbox;$itemsNewCoord)
-			End case 
-			// =========================================================
-			
-			
-			
-			// =========================================================
-			// justify-content - main axis
-			Case of 
-				: ($flexbox.justifyContent="flex-end")
-					fb_justCont_flexEnd($flexbox;$itemsNewCoord)
-					
-				: ($flexbox.justifyContent="center")
-					fb_justCont_center($flexbox;$itemsNewCoord)
-					
-				: ($flexbox.justifyContent="space-between")
-					fb_justCont_spaceBetween($flexbox;$itemsNewCoord)
-					
-				: ($flexbox.justifyContent="space-around")
-					fb_justCont_spaceAround($flexbox;$itemsNewCoord)
-					
-				: ($flexbox.justifyContent="space-evenly")
-					fb_justCont_spaceEvenly($flexbox;$itemsNewCoord)
-					
-				Else 
-					// default flex-start
-					
-					// Do nothing by default it is already aligned to the left
-					//fb_justCont_flexStart ($flexbox;$itemsNewCoord)
-					
-			End case 
-			// =========================================================
-			
-			
-			// display the items
-			For each ($item;$itemsNewCoord)
-				OBJECT SET COORDINATES:C1248(*;$item.id;$item.x;$item.y;$item.right;$item.bottom)
-				If ($item.items#Null:C1517)
-					If ($item.items.length>0)
-						AJUI_Flexbox_apply($item)
-					End if 
-				End if 
-			End for each 
-		End if 
-	End if 
+If ($flexbox=Null)
+	return 
 End if 
+If ($flexbox.display#"flex")
+	return 
+End if 
+
+// Comme l'ancien moteur, la définition est relue à chaque appel : si elle a changé (direction, wrap,
+// justifyContent, items…), l'instance est reconstruite (les objets sont remesurés).
+var $rebuild : Boolean:=(Not(Bool($flexbox.itemsReady))) || ($flexbox._alignment=Null)
+If (Not($rebuild))
+	$rebuild:=Not($flexbox._alignment.isCurrent($flexbox))
+End if 
+If ($rebuild)
+	$flexbox._alignment:=cs.Alignment.new($flexbox)
+	$flexbox.itemsReady:=True
+End if 
+$flexbox._alignment.apply()

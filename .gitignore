@@ -1,28 +1,88 @@
-# 4D project architecture
-######################
+# .gitignore for a 4D v21 project-mode component
+# Layout of this repository: the component root is ./AJUI_Alignment/ (Project/, Resources/),
+# so root-anchored 4D folders are anchored on that folder.
+# Reference: 4D docs, "Project architecture" (Project/architecture.md) and "Components".
+# Patterns use [xX] classes because 4D writes some extensions in lowercase (data.4dd).
 
-Data
-Logs
-DerivedData
-Settings
-userPreferences.*
-Project/Trash
+# --- Per-user and per-machine files -------------------------------------------
+# Editor state: window positions, breakpoints, Silicon compiler intermediate files
+userPreferences.*/
+# Local component paths override (machine-specific)
+environment4d.json
+# Local settings files other than the component's own settings.4DSettings
 backup.4DSettings
+/AJUI_Alignment/Project/Sources/*.4DSettings
+!/AJUI_Alignment/Project/Sources/settings.4DSettings
 
-# Don't need the data file, indexes, symbols, or journal
-*.4DD
-*.4DIndx
-*.4DIndy
-*symbols.txt
+# --- Caches and generated files -----------------------------------------------
+# 4D internal cache, recreated automatically
+/AJUI_Alignment/Project/DerivedData/
+# Methods and forms deleted from the project
+/AJUI_Alignment/Project/Trash/
+# Logs (web, debug, backup journal)
+/AJUI_Alignment/Logs/
+/AJUI_Alignment/Data/Logs/
+
+# --- User settings (may hold users, access rights, backup paths) --------------
+# Only the component-root Settings folder is ignored: Project/Sources/settings.4DSettings
+# (structure settings, defines the "alignment" class store namespace) stays tracked.
+/AJUI_Alignment/Settings/
+/AJUI_Alignment/Data/Settings/
+!/AJUI_Alignment/Project/Sources/settings.4DSettings
+
+# --- Data, backups and journals -----------------------------------------------
+/AJUI_Alignment/Data/
+*.4[dD][dD]
+*.4[dD][iI]ndx
+*.4[dD][iI]ndy
+*.[mM]atch
 *.journal
-*.Match
+*.4[bB][kK]
+*.4[bB][lL]
+/AJUI_Alignment/Backup/
 
-# OS generated files #
-######################
+# --- Compiled and built output ------------------------------------------------
+# Hash files written next to packed structures
+*.4[dD][hH]ash
+# Compiler symbol files
+*symbols.txt
+# Silicon compiler output (macOS) and packed structures
+/AJUI_Alignment/Libraries/
+*.4[dD][zZ]
+Compiled Database/
+Final Application/
+/AJUI_Alignment/Build/
+/Build/
+
+# --- Dependencies -------------------------------------------------------------
+# Embedded components are installed per project (use dependencies.json instead)
+/AJUI_Alignment/Components/
+
+# --- Secrets ------------------------------------------------------------------
+# Web server certificates, private keys, environment files
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+
+# --- OS and editors -----------------------------------------------------------
 .DS_Store
-.DS_Store?
 ._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# --- Test tooling (tests/) ----------------------------------------------------
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Release artifacts --------------------------------------------------------
+*.zip
+*.bundle

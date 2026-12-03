@@ -11,6 +11,9 @@
 					"link": 32002
 				},
 				{
+					"link": 32004
+				},
+				{
 					"link": 32003
 				}
 			]
@@ -21,6 +24,14 @@
 			"link": 32001,
 			"title": ":xliff:CommonMenuFile",
 			"items": [
+				{
+					"title": "FlexDemo",
+					"method": "FlexDemo"
+				},
+				{
+					"title": "Ligne 1",
+					"isSeparator": true
+				},
 				{
 					"title": ":xliff:CommonMenuItemQuit",
 					"shortcutAccel": true,
@@ -88,6 +99,30 @@
 				{
 					"title": ":xliff:CommonMenuItemDesign",
 					"action": "design"
+				}
+			]
+		},
+		{
+			"link": 32004,
+			"title": ":xliff:fd_menu_demo",
+			"items": [
+				{
+					"title": "FlexDemo",
+					"method": "FlexDemo",
+					"shortcutAccel": true,
+					"shortcutKey": "D"
+				},
+				{
+					"title": ":xliff:fg_menu_guide",
+					"method": "FlexGuide"
+				},
+				{
+					"title": ":xliff:fd_menu_testForm",
+					"method": "launch_flexboxFormTest"
+				},
+				{
+					"title": ":xliff:fd_menu_xliffPro",
+					"method": "FlexDemo_xliffPro"
 				}
 			]
 		}

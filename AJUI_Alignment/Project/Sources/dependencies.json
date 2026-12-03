@@ -1,0 +1,9 @@
+{
+	"dependencies": {
+		"AJUI_flex": {},
+		"4DPop XLIFF Pro": {
+			"github": "vdelachaux/4DPop-XLIFF-Pro",
+			"version": "21.0.1"
+		}
+	}
+}

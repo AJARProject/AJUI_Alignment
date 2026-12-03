@@ -20,16 +20,16 @@
       "id": "item3",
       "order": 4,
       "width": 200,
-      "heigh": 200,
+      "height": 200,
       "margin": 3,
       "marginRight": 1,
       "marginTop": 2,
       "marginLeft": 3,
       "marginBottom": 4,
       "maxWidth": 300,
-      "maxHeigh": 300,
+      "maxHeight": 300,
       "minWidth": 100,
-      "minHeigh": 100
+      "minHeight": 100
     },
     {
       "id": "item4",

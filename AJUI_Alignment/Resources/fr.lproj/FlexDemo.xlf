@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xliff xmlns:d4="http://www.4d.com/d4-ns" version="1.0">
+  <file datatype="x-STR#" original="Undefined" source-language="fr" target-language="fr">
+    <header>
+      <prop-group name="AJUI_Alignment tools/gen_xlf.py">
+        <prop prop-type="version">1.0</prop>
+      </prop-group>
+    </header>
+    <body>
+      <group resname="Form">
+        <trans-unit id="1" resname="fd_win_title">
+          <source>AJUI_Alignment — FlexDemo</source>
+          <target>AJUI_Alignment — FlexDemo</target>
+        </trans-unit>
+        <trans-unit id="2" resname="fd_sec_container">
+          <source>CONTENEUR (style)</source>
+          <target>CONTENEUR (style)</target>
+        </trans-unit>
+        <trans-unit id="3" resname="fd_sec_items">
+          <source>ITEMS</source>
+          <target>ITEMS</target>
+        </trans-unit>
+        <trans-unit id="4" resname="fd_sec_preset">
+          <source>EXEMPLES PRÉDÉFINIS</source>
+          <target>EXEMPLES PRÉDÉFINIS</target>
+        </trans-unit>
+        <trans-unit id="5" resname="fd_sec_display">
+          <source>AFFICHAGE</source>
+          <target>AFFICHAGE</target>
+        </trans-unit>
+        <trans-unit id="6" resname="fd_sec_nest">
+          <source>IMBRICATION</source>
+          <target>IMBRICATION</target>
+        </trans-unit>
+        <trans-unit id="7" resname="fd_sec_lim">
+          <source>HAUTEUR MIN / MAX ET POURCENTAGES</source>
+          <target>HAUTEUR MIN / MAX ET POURCENTAGES</target>
+        </trans-unit>
+        <trans-unit id="8" resname="fd_cap_lang">
+          <source>Langue</source>
+          <target>Langue</target>
+        </trans-unit>
+        <trans-unit id="9" resname="fd_lang_auto">
+          <source>Automatique</source>
+          <target>Automatique</target>
+        </trans-unit>
+        <trans-unit id="10" resname="fd_chk_splitGaps">
+          <source>rowGap / columnGap séparés</source>
+          <target>rowGap / columnGap séparés</target>
+        </trans-unit>
+        <trans-unit id="11" resname="fd_chk_padAsym">
+          <source>padding gauche × 3 (en objet)</source>
+          <target>padding gauche × 3 (en objet)</target>
+        </trans-unit>
+        <trans-unit id="12" resname="fd_chk_padPct">
+          <source>padding en % de la largeur du conteneur</source>
+          <target>padding en % de la largeur du conteneur</target>
+        </trans-unit>
+        <trans-unit id="13" resname="fd_chk_annot">
+          <source>Annotations (axes, gap, padding, limites)</source>
+          <target>Annotations (axes, gap, padding, limites)</target>
+        </trans-unit>
+        <trans-unit id="14" resname="fd_chk_basisOn">
+          <source>basis défini</source>
+          <target>basis défini</target>
+        </trans-unit>
+        <trans-unit id="15" resname="fd_chk_basisPct">
+          <source>basis en %</source>
+          <target>basis en %</target>
+        </trans-unit>
+        <trans-unit id="16" resname="fd_chk_hidden">
+          <source>masquer l'item (ignoré, comme display: none)</source>
+          <target>masquer l'item (ignoré, comme display: none)</target>
+        </trans-unit>
+        <trans-unit id="17" resname="fd_chk_nestedOn">
+          <source>items 4 à 6 dans un sous-conteneur</source>
+          <target>items 4 à 6 dans un sous-conteneur</target>
+        </trans-unit>
+        <trans-unit id="18" resname="fd_chk_nestGrow">
+          <source>sous-conteneur grow : 1</source>
+          <target>sous-conteneur grow : 1</target>
+        </trans-unit>
+        <trans-unit id="19" resname="fd_chk_widthPct">
+          <source>width en %</source>
+          <target>width en %</target>
+        </trans-unit>
+        <trans-unit id="20" resname="fd_chk_heightPct">
+          <source>height en %</source>
+          <target>height en %</target>
+        </trans-unit>
+        <trans-unit id="21" resname="fd_btn_add">
+          <source>+ item</source>
+          <target>+ item</target>
+        </trans-unit>
+        <trans-unit id="22" resname="fd_btn_remove">
+          <source>− item</source>
+          <target>− item</target>
+        </trans-unit>
+        <trans-unit id="23" resname="fd_btn_reset">
+          <source>Réinitialiser</source>
+          <target>Réinitialiser</target>
+        </trans-unit>
+        <trans-unit id="24" resname="fd_btn_relaunch">
+          <source>Ouvrir une autre fenêtre FlexDemo</source>
+          <target>Ouvrir une autre fenêtre FlexDemo</target>
+        </trans-unit>
+        <trans-unit id="25" resname="fd_hlp_resize">
+          <source>Redimensionne la fenêtre : la mise en page est recalculée (On Resize).</source>
+          <target>Redimensionne la fenêtre : la mise en page est recalculée (On Resize).</target>
+        </trans-unit>
+        <trans-unit id="26" resname="fd_hlp_legend">
+          <source>Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné · traits turquoise / violet = minHeight / maxHeight de l'item</source>
+          <target>Bandes rouges = gap · cadre vert pointillé = zone intérieure (après padding) · cadre rose = item sélectionné · traits turquoise / violet = minHeight / maxHeight de l'item</target>
+        </trans-unit>
+      </group>
+      <group resname="Menus">
+        <trans-unit id="27" resname="fd_menu_demo">
+          <source>Démo</source>
+          <target>Démo</target>
+        </trans-unit>
+        <trans-unit id="28" resname="fd_menu_testForm">
+          <source>Formulaire de test</source>
+          <target>Formulaire de test</target>
+        </trans-unit>
+        <trans-unit id="29" resname="fd_menu_xliffPro">
+          <source>Ouvrir XLIFF Pro</source>
+          <target>Ouvrir XLIFF Pro</target>
+        </trans-unit>
+        <trans-unit id="30" resname="fd_mar_none">
+          <source>aucune</source>
+          <target>aucune</target>
+        </trans-unit>
+        <trans-unit id="31" resname="fd_mar_left">
+          <source>gauche</source>
+          <target>gauche</target>
+        </trans-unit>
+        <trans-unit id="32" resname="fd_mar_right">
+          <source>droite</source>
+          <target>droite</target>
+        </trans-unit>
+        <trans-unit id="33" resname="fd_mar_top">
+          <source>haut</source>
+          <target>haut</target>
+        </trans-unit>
+        <trans-unit id="34" resname="fd_mar_bottom">
+          <source>bas</source>
+          <target>bas</target>
+        </trans-unit>
+        <trans-unit id="35" resname="fd_mar_leftright">
+          <source>gauche + droite</source>
+          <target>gauche + droite</target>
+        </trans-unit>
+        <trans-unit id="36" resname="fd_mar_topbottom">
+          <source>haut + bas</source>
+          <target>haut + bas</target>
+        </trans-unit>
+      </group>
+      <group resname="Messages">
+        <trans-unit id="37" resname="fd_lbl_xliffMissing">
+          <source>Le composant « 4DPop XLIFF Pro » n'est pas chargé. Vérifiez dependencies.json et relancez le projet.</source>
+          <target>Le composant « 4DPop XLIFF Pro » n'est pas chargé. Vérifiez dependencies.json et relancez le projet.</target>
+        </trans-unit>
+        <trans-unit id="38" resname="fd_lbl_count">
+          <source>items visibles : %1 / %2</source>
+          <target>items visibles : %1 / %2</target>
+        </trans-unit>
+        <trans-unit id="39" resname="fd_lbl_sel">
+          <source>item sélectionné : %1</source>
+          <target>item sélectionné : %1</target>
+        </trans-unit>
+        <trans-unit id="40" resname="fd_lbl_selTitle">
+          <source>ITEM SÉLECTIONNÉ : %1</source>
+          <target>ITEM SÉLECTIONNÉ : %1</target>
+        </trans-unit>
+        <trans-unit id="41" resname="fd_lbl_none">
+          <source>aucun</source>
+          <target>aucun</target>
+        </trans-unit>
+        <trans-unit id="42" resname="fd_lbl_pctInner">
+          <source>(du conteneur intérieur)</source>
+          <target>(du conteneur intérieur)</target>
+        </trans-unit>
+        <trans-unit id="43" resname="fd_lbl_minWins">
+          <source>(min &gt; max : min l'emporte)</source>
+          <target>(min &gt; max : min l'emporte)</target>
+        </trans-unit>
+        <trans-unit id="44" resname="fd_lbl_axMain">
+          <source>Axe principal (%1) : %2</source>
+          <target>Axe principal (%1) : %2</target>
+        </trans-unit>
+        <trans-unit id="45" resname="fd_lbl_axCross">
+          <source>Axe transversal : %1</source>
+          <target>Axe transversal : %1</target>
+        </trans-unit>
+        <trans-unit id="46" resname="fd_lbl_ltr">
+          <source>gauche → droite</source>
+          <target>gauche → droite</target>
+        </trans-unit>
+        <trans-unit id="47" resname="fd_lbl_rtl">
+          <source>droite → gauche</source>
+          <target>droite → gauche</target>
+        </trans-unit>
+        <trans-unit id="48" resname="fd_lbl_ttb">
+          <source>haut → bas</source>
+          <target>haut → bas</target>
+        </trans-unit>
+        <trans-unit id="49" resname="fd_lbl_btt">
+          <source>bas → haut</source>
+          <target>bas → haut</target>
+        </trans-unit>
+        <trans-unit id="50" resname="fd_lbl_axGap">
+          <source>gap : lignes %1 px / colonnes %2 px</source>
+          <target>gap : lignes %1 px / colonnes %2 px</target>
+        </trans-unit>
+        <trans-unit id="51" resname="fd_lbl_axPad">
+          <source>padding : haut %1 droite %2 bas %3 gauche %4</source>
+          <target>padding : haut %1 droite %2 bas %3 gauche %4</target>
+        </trans-unit>
+        <trans-unit id="52" resname="fd_lbl_axPadPct">
+          <source>(% de la largeur)</source>
+          <target>(% de la largeur)</target>
+        </trans-unit>
+        <trans-unit id="53" resname="fd_lbl_rect">
+          <source>→ rect calculé : left %1, top %2, %3 × %4 px</source>
+          <target>→ rect calculé : left %1, top %2, %3 × %4 px</target>
+        </trans-unit>
+        <trans-unit id="54" resname="fd_lbl_hiddenItem">
+          <source>→ item masqué (ignoré par la mise en page)</source>
+          <target>→ item masqué (ignoré par la mise en page)</target>
+        </trans-unit>
+        <trans-unit id="55" resname="fd_lbl_beyond">
+          <source>→ item hors du nombre d'items visibles</source>
+          <target>→ item hors du nombre d'items visibles</target>
+        </trans-unit>
+      </group>
+      <group resname="Presets">
+        <trans-unit id="56" resname="fd_pre_toolbar">
+          <source>Barre d'outils (marge auto)</source>
+          <target>Barre d'outils (marge auto)</target>
+        </trans-unit>
+        <trans-unit id="57" resname="fd_pre_grid">
+          <source>Grille avec retour à la ligne</source>
+          <target>Grille avec retour à la ligne</target>
+        </trans-unit>
+        <trans-unit id="58" resname="fd_pre_column">
+          <source>Colonne centrée</source>
+          <target>Colonne centrée</target>
+        </trans-unit>
+        <trans-unit id="59" resname="fd_pre_ratio">
+          <source>Proportions 1:2:1 (grow)</source>
+          <target>Proportions 1:2:1 (grow)</target>
+        </trans-unit>
+        <trans-unit id="60" resname="fd_pre_shrink">
+          <source>Rétrécissement (shrink)</source>
+          <target>Rétrécissement (shrink)</target>
+        </trans-unit>
+        <trans-unit id="61" resname="fd_pre_order">
+          <source>Ordre (order)</source>
+          <target>Ordre (order)</target>
+        </trans-unit>
+        <trans-unit id="62" resname="fd_pre_percent">
+          <source>Pourcentages (basis)</source>
+          <target>Pourcentages (basis)</target>
+        </trans-unit>
+        <trans-unit id="63" resname="fd_pre_nested">
+          <source>Imbrication (sous-conteneur)</source>
+          <target>Imbrication (sous-conteneur)</target>
+        </trans-unit>
+        <trans-unit id="64" resname="fd_pre_limits">
+          <source>Hauteur min / max et pourcentages</source>
+          <target>Hauteur min / max et pourcentages</target>
+        </trans-unit>
+      </group>
+      <group resname="Tooltips">
+        <trans-unit id="65" resname="fd_tip_direction">
+          <source>flex-direction : axe principal</source>
+          <target>flex-direction : axe principal</target>
+        </trans-unit>
+        <trans-unit id="66" resname="fd_tip_wrap">
+          <source>flex-wrap : retour à la ligne (wrap-reverse inverse l'axe transversal)</source>
+          <target>flex-wrap : retour à la ligne (wrap-reverse inverse l'axe transversal)</target>
+        </trans-unit>
+        <trans-unit id="67" resname="fd_tip_justify">
+          <source>justify-content : répartition sur l'axe principal</source>
+          <target>justify-content : répartition sur l'axe principal</target>
+        </trans-unit>
+        <trans-unit id="68" resname="fd_tip_alignItems">
+          <source>align-items : alignement sur l'axe transversal (baseline se comporte comme flex-start)</source>
+          <target>align-items : alignement sur l'axe transversal (baseline se comporte comme flex-start)</target>
+        </trans-unit>
+        <trans-unit id="69" resname="fd_tip_alignContent">
+          <source>align-content : répartition des lignes (n'a d'effet qu'avec wrap)</source>
+          <target>align-content : répartition des lignes (n'a d'effet qu'avec wrap)</target>
+        </trans-unit>
+        <trans-unit id="70" resname="fd_tip_gap">
+          <source>gap : espace entre les items (lignes et colonnes)</source>
+          <target>gap : espace entre les items (lignes et colonnes)</target>
+        </trans-unit>
+        <trans-unit id="71" resname="fd_tip_splitGaps">
+          <source>Remplace gap par rowGap (entre lignes) et columnGap (entre colonnes)</source>
+          <target>Remplace gap par rowGap (entre lignes) et columnGap (entre colonnes)</target>
+        </trans-unit>
+        <trans-unit id="72" resname="fd_tip_rowGap">
+          <source>rowGap : espace entre les lignes (prime sur gap)</source>
+          <target>rowGap : espace entre les lignes (prime sur gap)</target>
+        </trans-unit>
+        <trans-unit id="73" resname="fd_tip_columnGap">
+          <source>columnGap : espace entre les colonnes (prime sur gap)</source>
+          <target>columnGap : espace entre les colonnes (prime sur gap)</target>
+        </trans-unit>
+        <trans-unit id="74" resname="fd_tip_padding">
+          <source>padding du conteneur (px, ou % de la largeur du conteneur si la case ci-dessous est cochée)</source>
+          <target>padding du conteneur (px, ou % de la largeur du conteneur si la case ci-dessous est cochée)</target>
+        </trans-unit>
+        <trans-unit id="75" resname="fd_tip_padAsym">
+          <source>Donne padding sous forme d'objet : left = 3 × padding</source>
+          <target>Donne padding sous forme d'objet : left = 3 × padding</target>
+        </trans-unit>
+        <trans-unit id="76" resname="fd_tip_padPct">
+          <source>padding: "NN%" : chaque côté (haut et bas aussi) est un % de la LARGEUR du conteneur</source>
+          <target>padding: "NN%" : chaque côté (haut et bas aussi) est un % de la LARGEUR du conteneur</target>
+        </trans-unit>
+        <trans-unit id="77" resname="fd_tip_count">
+          <source>Nombre d'items visibles (les autres sont masqués, donc ignorés)</source>
+          <target>Nombre d'items visibles (les autres sont masqués, donc ignorés)</target>
+        </trans-unit>
+        <trans-unit id="78" resname="fd_tip_sel">
+          <source>Item dont les propriétés sont modifiées dans la colonne du milieu</source>
+          <target>Item dont les propriétés sont modifiées dans la colonne du milieu</target>
+        </trans-unit>
+        <trans-unit id="79" resname="fd_tip_add">
+          <source>Affiche un item de plus (jusqu'à 12)</source>
+          <target>Affiche un item de plus (jusqu'à 12)</target>
+        </trans-unit>
+        <trans-unit id="80" resname="fd_tip_remove">
+          <source>Masque le dernier item</source>
+          <target>Masque le dernier item</target>
+        </trans-unit>
+        <trans-unit id="81" resname="fd_tip_reset">
+          <source>Revient à toutes les valeurs initiales</source>
+          <target>Revient à toutes les valeurs initiales</target>
+        </trans-unit>
+        <trans-unit id="82" resname="fd_tip_preset">
+          <source>Charge un exemple (remplace tous les réglages)</source>
+          <target>Charge un exemple (remplace tous les réglages)</target>
+        </trans-unit>
+        <trans-unit id="83" resname="fd_tip_annot">
+          <source>Affiche ou masque les axes, les bandes de gap, le cadre de padding et les traits minHeight / maxHeight</source>
+          <target>Affiche ou masque les axes, les bandes de gap, le cadre de padding et les traits minHeight / maxHeight</target>
+        </trans-unit>
+        <trans-unit id="84" resname="fd_tip_lang">
+          <source>Langue de l'interface : rouvre FlexDemo dans la langue choisie (SET DATABASE LOCALIZATION)</source>
+          <target>Langue de l'interface : rouvre FlexDemo dans la langue choisie (SET DATABASE LOCALIZATION)</target>
+        </trans-unit>
+        <trans-unit id="85" resname="fd_tip_relaunch">
+          <source>Relance FlexDemo dans un nouveau process (aussi : menu Démo &gt; FlexDemo, Cmd/Ctrl+N dans ce formulaire)</source>
+          <target>Relance FlexDemo dans un nouveau process (aussi : menu Démo &gt; FlexDemo, Cmd/Ctrl+N dans ce formulaire)</target>
+        </trans-unit>
+        <trans-unit id="86" resname="fd_tip_width">
+          <source>width de l'item sélectionné (taille naturelle, étirable)</source>
+          <target>width de l'item sélectionné (taille naturelle, étirable)</target>
+        </trans-unit>
+        <trans-unit id="87" resname="fd_tip_height">
+          <source>height de l'item sélectionné</source>
+          <target>height de l'item sélectionné</target>
+        </trans-unit>
+        <trans-unit id="88" resname="fd_tip_shrink">
+          <source>flex-shrink (0 : ne rétrécit pas)</source>
+          <target>flex-shrink (0 : ne rétrécit pas)</target>
+        </trans-unit>
+        <trans-unit id="89" resname="fd_tip_basis">
+          <source>flex-basis en px, ou en % si la case est cochée</source>
+          <target>flex-basis en px, ou en % si la case est cochée</target>
+        </trans-unit>
+        <trans-unit id="90" resname="fd_tip_basisOn">
+          <source>Sinon basis = auto (la largeur)</source>
+          <target>Sinon basis = auto (la largeur)</target>
+        </trans-unit>
+        <trans-unit id="91" resname="fd_tip_basisPct">
+          <source>basis exprimé en pourcentage de la taille principale</source>
+          <target>basis exprimé en pourcentage de la taille principale</target>
+        </trans-unit>
+        <trans-unit id="92" resname="fd_tip_minW">
+          <source>minWidth (0 : non défini)</source>
+          <target>minWidth (0 : non défini)</target>
+        </trans-unit>
+        <trans-unit id="93" resname="fd_tip_minAuto">
+          <source>minWidth: "auto" : minimum du contenu</source>
+          <target>minWidth: "auto" : minimum du contenu</target>
+        </trans-unit>
+        <trans-unit id="94" resname="fd_tip_maxW">
+          <source>maxWidth (0 : aucun)</source>
+          <target>maxWidth (0 : aucun)</target>
+        </trans-unit>
+        <trans-unit id="95" resname="fd_tip_margin">
+          <source>margin fixe (px) sur les quatre côtés</source>
+          <target>margin fixe (px) sur les quatre côtés</target>
+        </trans-unit>
+        <trans-unit id="96" resname="fd_tip_marginAuto">
+          <source>Côtés dont la marge vaut "auto" : pousse l'item</source>
+          <target>Côtés dont la marge vaut "auto" : pousse l'item</target>
+        </trans-unit>
+        <trans-unit id="97" resname="fd_tip_order">
+          <source>order : ordre d'affichage (tri stable)</source>
+          <target>order : ordre d'affichage (tri stable)</target>
+        </trans-unit>
+        <trans-unit id="98" resname="fd_tip_alignSelf">
+          <source>align-self : alignement transversal propre à cet item</source>
+          <target>align-self : alignement transversal propre à cet item</target>
+        </trans-unit>
+        <trans-unit id="99" resname="fd_tip_hidden">
+          <source>Un objet masqué est ignoré par FlexLayout</source>
+          <target>Un objet masqué est ignoré par FlexLayout</target>
+        </trans-unit>
+        <trans-unit id="100" resname="fd_tip_nestedOn">
+          <source>Un item avec children est lui-même un conteneur flex</source>
+          <target>Un item avec children est lui-même un conteneur flex</target>
+        </trans-unit>
+        <trans-unit id="101" resname="fd_tip_nestDir">
+          <source>direction du sous-conteneur (gap 4, padding 6)</source>
+          <target>direction du sous-conteneur (gap 4, padding 6)</target>
+        </trans-unit>
+        <trans-unit id="102" resname="fd_tip_nestGrow">
+          <source>grow du sous-conteneur dans le conteneur principal</source>
+          <target>grow du sous-conteneur dans le conteneur principal</target>
+        </trans-unit>
+        <trans-unit id="103" resname="fd_tip_minH">
+          <source>minHeight en px (0 : non défini). Trait turquoise sur le formulaire</source>
+          <target>minHeight en px (0 : non défini). Trait turquoise sur le formulaire</target>
+        </trans-unit>
+        <trans-unit id="104" resname="fd_tip_maxH">
+          <source>maxHeight en px (0 : aucun). Trait violet sur le formulaire. Si min &gt; max, min l'emporte</source>
+          <target>maxHeight en px (0 : aucun). Trait violet sur le formulaire. Si min &gt; max, min l'emporte</target>
+        </trans-unit>
+        <trans-unit id="105" resname="fd_tip_widthPct">
+          <source>width: "NN%" : % de la largeur intérieure du conteneur (taille définie, non étirée). Au-delà de 100 % l'item déborde ou rétrécit</source>
+          <target>width: "NN%" : % de la largeur intérieure du conteneur (taille définie, non étirée). Au-delà de 100 % l'item déborde ou rétrécit</target>
+        </trans-unit>
+        <trans-unit id="106" resname="fd_tip_heightPct">
+          <source>height: "NN%" : % de la hauteur intérieure du conteneur</source>
+          <target>height: "NN%" : % de la hauteur intérieure du conteneur</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>

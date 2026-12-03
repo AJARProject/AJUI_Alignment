@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xliff xmlns:d4="http://www.4d.com/d4-ns" version="1.0">
+  <file datatype="x-STR#" original="Undefined" source-language="fr" target-language="fr">
+    <header>
+      <prop-group name="AJUI_Alignment tools/gen_xlf.py">
+        <prop prop-type="version">1.0</prop>
+      </prop-group>
+    </header>
+    <body>
+      <group resname="Form">
+        <trans-unit id="1" resname="fg_win_title">
+          <source>AJUI_Alignment — FlexGuide</source>
+          <target>AJUI_Alignment — FlexGuide</target>
+        </trans-unit>
+        <trans-unit id="2" resname="fg_sec_guide">
+          <source>GUIDE FLEXBOX (AJUI_flex)</source>
+          <target>GUIDE FLEXBOX (AJUI_flex)</target>
+        </trans-unit>
+        <trans-unit id="3" resname="fg_cap_topic">
+          <source>Thème</source>
+          <target>Thème</target>
+        </trans-unit>
+        <trans-unit id="4" resname="fg_cap_value">
+          <source>Valeur</source>
+          <target>Valeur</target>
+        </trans-unit>
+        <trans-unit id="5" resname="fg_btn_prev">
+          <source>◄ Précédent</source>
+          <target>◄ Précédent</target>
+        </trans-unit>
+        <trans-unit id="6" resname="fg_btn_next">
+          <source>Suivant ►</source>
+          <target>Suivant ►</target>
+        </trans-unit>
+        <trans-unit id="7" resname="fg_cap_lang">
+          <source>Langue</source>
+          <target>Langue</target>
+        </trans-unit>
+        <trans-unit id="8" resname="fg_hlp_resize">
+          <source>Redimensionnez la fenêtre : la zone de démonstration suit, agrandie ou réduite.</source>
+          <target>Redimensionnez la fenêtre : la zone de démonstration suit, agrandie ou réduite.</target>
+        </trans-unit>
+      </group>
+      <group resname="Menus">
+        <trans-unit id="9" resname="fg_menu_guide">
+          <source>Guide Flexbox</source>
+          <target>Guide Flexbox</target>
+        </trans-unit>
+      </group>
+      <group resname="Tips">
+        <trans-unit id="10" resname="fg_tip_topic">
+          <source>Choisir la propriété (ou le cas pratique) à découvrir.</source>
+          <target>Choisir la propriété (ou le cas pratique) à découvrir.</target>
+        </trans-unit>
+        <trans-unit id="11" resname="fg_tip_value">
+          <source>Changer la valeur : la mise en page est recalculée par AJUI_flex.</source>
+          <target>Changer la valeur : la mise en page est recalculée par AJUI_flex.</target>
+        </trans-unit>
+        <trans-unit id="12" resname="fg_tip_prev">
+          <source>Thème précédent (après le premier : le dernier).</source>
+          <target>Thème précédent (après le premier : le dernier).</target>
+        </trans-unit>
+        <trans-unit id="13" resname="fg_tip_next">
+          <source>Thème suivant (après le dernier : le premier).</source>
+          <target>Thème suivant (après le dernier : le premier).</target>
+        </trans-unit>
+        <trans-unit id="14" resname="fg_tip_lang">
+          <source>Langue de l'interface ; la fenêtre est rouverte dans cette langue.</source>
+          <target>Langue de l'interface ; la fenêtre est rouverte dans cette langue.</target>
+        </trans-unit>
+      </group>
+      <group resname="Messages">
+        <trans-unit id="15" resname="fg_grp_container">
+          <source>Propriété du conteneur</source>
+          <target>Propriété du conteneur</target>
+        </trans-unit>
+        <trans-unit id="16" resname="fg_grp_item">
+          <source>Propriété d'un item</source>
+          <target>Propriété d'un item</target>
+        </trans-unit>
+        <trans-unit id="17" resname="fg_grp_case">
+          <source>Cas pratique</source>
+          <target>Cas pratique</target>
+        </trans-unit>
+        <trans-unit id="18" resname="fg_status_ok">
+          <source>Statut AJUI_flex : implémenté.</source>
+          <target>Statut AJUI_flex : implémenté.</target>
+        </trans-unit>
+        <trans-unit id="19" resname="fg_status_partial">
+          <source>Statut AJUI_flex : partiel (valeur « baseline » non proposée, voir le texte).</source>
+          <target>Statut AJUI_flex : partiel (valeur « baseline » non proposée, voir le texte).</target>
+        </trans-unit>
+        <trans-unit id="20" resname="fg_lbl_index">
+          <source>Thème %1 sur %2</source>
+          <target>Thème %1 sur %2</target>
+        </trans-unit>
+        <trans-unit id="21" resname="fg_lbl_css">
+          <source>Équivalent CSS : %1</source>
+          <target>Équivalent CSS : %1</target>
+        </trans-unit>
+        <trans-unit id="22" resname="fg_lbl_cssNone">
+          <source>Équivalent CSS : (aucune propriété ajoutée)</source>
+          <target>Équivalent CSS : (aucune propriété ajoutée)</target>
+        </trans-unit>
+        <trans-unit id="23" resname="fg_lbl_targetContainer">
+          <source>La valeur choisie s'applique au conteneur (style).</source>
+          <target>La valeur choisie s'applique au conteneur (style).</target>
+        </trans-unit>
+        <trans-unit id="24" resname="fg_lbl_targetItem">
+          <source>La valeur choisie modifie l'item %1 (cadre rose).</source>
+          <target>La valeur choisie modifie l'item %1 (cadre rose).</target>
+        </trans-unit>
+        <trans-unit id="25" resname="fg_lbl_targetNested">
+          <source>La valeur choisie modifie le style du groupe imbriqué %1 (cadre rose).</source>
+          <target>La valeur choisie modifie le style du groupe imbriqué %1 (cadre rose).</target>
+        </trans-unit>
+      </group>
+      <group resname="Cas">
+        <trans-unit id="26" resname="fg_name_center">
+          <source>Cas : centrage</source>
+          <target>Cas : centrage</target>
+        </trans-unit>
+        <trans-unit id="27" resname="fg_name_toolbar">
+          <source>Cas : barre d'outils</source>
+          <target>Cas : barre d'outils</target>
+        </trans-unit>
+        <trans-unit id="28" resname="fg_name_columns">
+          <source>Cas : colonnes</source>
+          <target>Cas : colonnes</target>
+        </trans-unit>
+        <trans-unit id="29" resname="fg_name_cards">
+          <source>Cas : grille de cartes</source>
+          <target>Cas : grille de cartes</target>
+        </trans-unit>
+        <trans-unit id="30" resname="fg_name_nested">
+          <source>Cas : imbrication</source>
+          <target>Cas : imbrication</target>
+        </trans-unit>
+      </group>
+      <group resname="Explications">
+        <trans-unit id="31" resname="fg_x_direction">
+          <source>Définit l'axe principal : celui le long duquel les items se suivent. « row » (défaut) va de gauche à droite, « column » de haut en bas ; les variantes « -reverse » inversent le sens (l'ordre à l'écran, pas les numéros des items). L'axe transversal est l'axe perpendiculaire.</source>
+          <target>Définit l'axe principal : celui le long duquel les items se suivent. « row » (défaut) va de gauche à droite, « column » de haut en bas ; les variantes « -reverse » inversent le sens (l'ordre à l'écran, pas les numéros des items). L'axe transversal est l'axe perpendiculaire.</target>
+        </trans-unit>
+        <trans-unit id="32" resname="fg_x_wrap">
+          <source>Décide si les items restent sur une seule ligne (« nowrap », défaut : ils rétrécissent selon leur shrink) ou passent à la ligne suivante quand la place manque (« wrap »). « wrap-reverse » empile les lignes dans le sens inverse, de bas en haut. Réduisez la fenêtre pour voir la différence.</source>
+          <target>Décide si les items restent sur une seule ligne (« nowrap », défaut : ils rétrécissent selon leur shrink) ou passent à la ligne suivante quand la place manque (« wrap »). « wrap-reverse » empile les lignes dans le sens inverse, de bas en haut. Réduisez la fenêtre pour voir la différence.</target>
+        </trans-unit>
+        <trans-unit id="33" resname="fg_x_justifyContent">
+          <source>Répartit l'espace libre sur l'axe principal. « flex-start » colle les items au début, « flex-end » à la fin, « center » les centre ; « space-between » met l'espace entre les items, « space-around » autour de chacun (demi-espace aux bords), « space-evenly » le répartit à parts égales, bords compris.</source>
+          <target>Répartit l'espace libre sur l'axe principal. « flex-start » colle les items au début, « flex-end » à la fin, « center » les centre ; « space-between » met l'espace entre les items, « space-around » autour de chacun (demi-espace aux bords), « space-evenly » le répartit à parts égales, bords compris.</target>
+        </trans-unit>
+        <trans-unit id="34" resname="fg_x_alignItems">
+          <source>Place les items sur l'axe transversal, à l'intérieur de leur ligne : « stretch » (défaut) les étire sur toute la ligne, « flex-start » / « flex-end » les colle en haut / en bas (en ligne), « center » les centre. « baseline » existe en CSS, mais AJUI_flex le traite comme « flex-start » : il n'est donc pas proposé ici.</source>
+          <target>Place les items sur l'axe transversal, à l'intérieur de leur ligne : « stretch » (défaut) les étire sur toute la ligne, « flex-start » / « flex-end » les colle en haut / en bas (en ligne), « center » les centre. « baseline » existe en CSS, mais AJUI_flex le traite comme « flex-start » : il n'est donc pas proposé ici.</target>
+        </trans-unit>
+        <trans-unit id="35" resname="fg_x_alignContent">
+          <source>Répartit les LIGNES entre elles sur l'axe transversal quand le conteneur est plus haut que leur total (il faut « wrap » et au moins deux lignes). « stretch » (défaut) agrandit les lignes ; les autres valeurs se lisent comme pour justifyContent, mais sur les lignes.</source>
+          <target>Répartit les LIGNES entre elles sur l'axe transversal quand le conteneur est plus haut que leur total (il faut « wrap » et au moins deux lignes). « stretch » (défaut) agrandit les lignes ; les autres valeurs se lisent comme pour justifyContent, mais sur les lignes.</target>
+        </trans-unit>
+        <trans-unit id="36" resname="fg_x_gap">
+          <source>Espace fixe entre les items (et entre les lignes en cas de « wrap »), en pixels ; un pourcentage est aussi accepté. Il ne s'ajoute pas aux bords du conteneur : pour cela, voir padding.</source>
+          <target>Espace fixe entre les items (et entre les lignes en cas de « wrap »), en pixels ; un pourcentage est aussi accepté. Il ne s'ajoute pas aux bords du conteneur : pour cela, voir padding.</target>
+        </trans-unit>
+        <trans-unit id="37" resname="fg_x_rowColGap">
+          <source>rowGap fixe l'espace entre les lignes, columnGap l'espace entre les colonnes ; ils prennent le pas sur gap. Pour un conteneur en « row », columnGap sépare donc les items d'une même ligne et rowGap sépare les lignes.</source>
+          <target>rowGap fixe l'espace entre les lignes, columnGap l'espace entre les colonnes ; ils prennent le pas sur gap. Pour un conteneur en « row », columnGap sépare donc les items d'une même ligne et rowGap sépare les lignes.</target>
+        </trans-unit>
+        <trans-unit id="38" resname="fg_x_padding">
+          <source>Marge intérieure du conteneur, entre son bord et les items. Valeur unique (px), pourcentage de la LARGEUR du conteneur (aussi pour le haut et le bas, comme en CSS), ou objet {top; right; bottom; left} pour des côtés différents.</source>
+          <target>Marge intérieure du conteneur, entre son bord et les items. Valeur unique (px), pourcentage de la LARGEUR du conteneur (aussi pour le haut et le bas, comme en CSS), ou objet {top; right; bottom; left} pour des côtés différents.</target>
+        </trans-unit>
+        <trans-unit id="39" resname="fg_x_order">
+          <source>Change la position d'un item sans toucher à la liste : les items sont triés par « order » croissant (0 par défaut), à égalité dans l'ordre d'origine. Ici l'item 1 reçoit la valeur choisie ; une valeur négative le fait passer devant les autres.</source>
+          <target>Change la position d'un item sans toucher à la liste : les items sont triés par « order » croissant (0 par défaut), à égalité dans l'ordre d'origine. Ici l'item 1 reçoit la valeur choisie ; une valeur négative le fait passer devant les autres.</target>
+        </trans-unit>
+        <trans-unit id="40" resname="fg_x_grow">
+          <source>Part de l'espace libre que l'item absorbe (0 par défaut : aucune). L'espace restant est partagé entre les items proportionnellement à leur grow : un item à 2 reçoit deux fois plus qu'un item à 1. Ici les items 1 et 3 valent 1 ; changez la valeur de l'item 2.</source>
+          <target>Part de l'espace libre que l'item absorbe (0 par défaut : aucune). L'espace restant est partagé entre les items proportionnellement à leur grow : un item à 2 reçoit deux fois plus qu'un item à 1. Ici les items 1 et 3 valent 1 ; changez la valeur de l'item 2.</target>
+        </trans-unit>
+        <trans-unit id="41" resname="fg_x_shrink">
+          <source>Quand les items ne tiennent pas dans la ligne, ils rétrécissent ; shrink (1 par défaut) dit dans quelle proportion, pondérée par leur taille de base. 0 interdit à l'item de rétrécir. Ici les 5 items font 200 px : l'item 3 reçoit la valeur choisie.</source>
+          <target>Quand les items ne tiennent pas dans la ligne, ils rétrécissent ; shrink (1 par défaut) dit dans quelle proportion, pondérée par leur taille de base. 0 interdit à l'item de rétrécir. Ici les 5 items font 200 px : l'item 3 reçoit la valeur choisie.</target>
+        </trans-unit>
+        <trans-unit id="42" resname="fg_x_basis">
+          <source>Taille de départ d'un item sur l'axe principal, avant répartition de l'espace libre : « auto » (défaut) reprend sa largeur (ou sa hauteur en colonne), un nombre est en pixels, « NN% » est un pourcentage de la taille du conteneur. L'item 2 reçoit la valeur choisie.</source>
+          <target>Taille de départ d'un item sur l'axe principal, avant répartition de l'espace libre : « auto » (défaut) reprend sa largeur (ou sa hauteur en colonne), un nombre est en pixels, « NN% » est un pourcentage de la taille du conteneur. L'item 2 reçoit la valeur choisie.</target>
+        </trans-unit>
+        <trans-unit id="43" resname="fg_x_alignSelf">
+          <source>Remplace alignItems pour un seul item. « auto » (défaut) suit le conteneur ; les autres valeurs (« flex-start », « flex-end », « center », « stretch ») placent cet item seul sur l'axe transversal. « baseline » est traité comme « flex-start » par AJUI_flex : non proposé.</source>
+          <target>Remplace alignItems pour un seul item. « auto » (défaut) suit le conteneur ; les autres valeurs (« flex-start », « flex-end », « center », « stretch ») placent cet item seul sur l'axe transversal. « baseline » est traité comme « flex-start » par AJUI_flex : non proposé.</target>
+        </trans-unit>
+        <trans-unit id="44" resname="fg_x_margin">
+          <source>Marge extérieure d'un item. Un nombre (px) ou un pourcentage de la largeur du conteneur, ou « auto » : une marge auto absorbe l'espace libre, ce qui pousse l'item (margin-left auto = à droite) ou le centre (deux côtés auto). L'item 2 reçoit la valeur choisie.</source>
+          <target>Marge extérieure d'un item. Un nombre (px) ou un pourcentage de la largeur du conteneur, ou « auto » : une marge auto absorbe l'espace libre, ce qui pousse l'item (margin-left auto = à droite) ou le centre (deux côtés auto). L'item 2 reçoit la valeur choisie.</target>
+        </trans-unit>
+        <trans-unit id="45" resname="fg_x_minmax">
+          <source>Bornes de taille d'un item : minWidth / minHeight l'empêchent de descendre sous une valeur, maxWidth / maxHeight de la dépasser (px ou %). Elles s'appliquent après grow et shrink. Défaut : minWidth 0 (et non « auto » comme en CSS) ; « auto » reste possible. Item 2 modifié.</source>
+          <target>Bornes de taille d'un item : minWidth / minHeight l'empêchent de descendre sous une valeur, maxWidth / maxHeight de la dépasser (px ou %). Elles s'appliquent après grow et shrink. Défaut : minWidth 0 (et non « auto » comme en CSS) ; « auto » reste possible. Item 2 modifié.</target>
+        </trans-unit>
+        <trans-unit id="46" resname="fg_x_center">
+          <source>Cas pratique : centrer un bloc dans son conteneur, horizontalement et verticalement. Il suffit de justifyContent « center » (axe principal) et alignItems « center » (axe transversal). Essayez les combinaisons.</source>
+          <target>Cas pratique : centrer un bloc dans son conteneur, horizontalement et verticalement. Il suffit de justifyContent « center » (axe principal) et alignItems « center » (axe transversal). Essayez les combinaisons.</target>
+        </trans-unit>
+        <trans-unit id="47" resname="fg_x_toolbar">
+          <source>Cas pratique : une barre d'outils dont le dernier groupe est poussé à droite. Une marge « auto » à gauche de l'item 4 absorbe tout l'espace libre : les items 4 et 5 se retrouvent collés à droite, sans calculer de position.</source>
+          <target>Cas pratique : une barre d'outils dont le dernier groupe est poussé à droite. Une marge « auto » à gauche de l'item 4 absorbe tout l'espace libre : les items 4 et 5 se retrouvent collés à droite, sans calculer de position.</target>
+        </trans-unit>
+        <trans-unit id="48" resname="fg_x_columns">
+          <source>Cas pratique : barre latérale, contenu et colonne d'info. Le contenu (item 2) a grow 1 et prend la place restante ; les deux autres gardent leur largeur. Passez la direction en « column » : les mêmes items s'empilent.</source>
+          <target>Cas pratique : barre latérale, contenu et colonne d'info. Le contenu (item 2) a grow 1 et prend la place restante ; les deux autres gardent leur largeur. Passez la direction en « column » : les mêmes items s'empilent.</target>
+        </trans-unit>
+        <trans-unit id="49" resname="fg_x_cards">
+          <source>Cas pratique : une grille de cartes qui passent à la ligne. wrap + gap + padding suffisent ; justifyContent règle la répartition de chaque ligne. Redimensionnez la fenêtre : le nombre de cartes par ligne s'adapte.</source>
+          <target>Cas pratique : une grille de cartes qui passent à la ligne. wrap + gap + padding suffisent ; justifyContent règle la répartition de chaque ligne. Redimensionnez la fenêtre : le nombre de cartes par ligne s'adapte.</target>
+        </trans-unit>
+        <trans-unit id="50" resname="fg_x_nested">
+          <source>Cas pratique : un conteneur dans un conteneur. Les items 3 à 5 forment un groupe (fg_nested) qui est lui-même un conteneur flex, avec son propre style ; AJUI_flex calcule tout l'arbre en un appel. Changez la direction du groupe.</source>
+          <target>Cas pratique : un conteneur dans un conteneur. Les items 3 à 5 forment un groupe (fg_nested) qui est lui-même un conteneur flex, avec son propre style ; AJUI_flex calcule tout l'arbre en un appel. Changez la direction du groupe.</target>
+        </trans-unit>
+      </group>
+    </body>
+  </file>
+</xliff>
