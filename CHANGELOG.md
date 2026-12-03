@@ -21,6 +21,7 @@ Added
 - `tools/flexdemo_strings.py` (catalogue), `tools/gen_xlf.py`, `tools/check_xlf.py` (keys, empty targets, placeholders, 31-character window title, length estimate per language), `tools/check_xliffpro.py` (static compatibility with the 4DPop XLIFF Pro parser). `tests/run_flexdemo_tests.py` emulates `Localized string` on the real `.xlf` and checks the 5 languages.
 - `dependencies.json`: development dependency `4DPop XLIFF Pro` (`vdelachaux/4DPop-XLIFF-Pro`, version 21.0.1, MIT) to open and edit the `.xlf`; remove it before shipping the component. Not loaded or tested in 4D.
 - FlexDemo layout: the three buttons under "ITEMS" and the "Affichage" checkbox are wider (longer German / Italian / Spanish texts); one more control (language menu) in the left column, all controls still fit in the minimum window height (660).
+- FlexDemo can open the 4DPop XLIFF Pro editor: menu Démo > « Ouvrir XLIFF Pro », and a safe startup hook `FlexDemo_xliffPro(True)` in `onStartup` (no-op unless `$autoOpenAtStartup` is set to True in that method; no-op if the component is missing or if AJUI_Alignment is loaded as a component). The host calls the component's only shared method `_4DPopXliff`, then `.call(Null; "editor")` — the same entry 4DPop uses. Automatic opening of the editor is off by default so it does not compete with the FlexDemo window.
 
 Changed
 - `AJUI_Flexbox_apply` keeps its signature and definition format; it is now a thin wrapper.

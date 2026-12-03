@@ -305,6 +305,44 @@ composant dans son code**. Si les `.xlf` sont modifiés avec XLIFF Pro, il réé
 c'est une validation **statique** : ni 4D ni le composant n'ont été exécutés (chargement du composant, résolution GitHub par 4D,
 ouverture des fichiers dans l'éditeur : non testés).
 
+#### Lancer l'éditeur depuis AJUI_Alignment
+
+La seule méthode du composant **partagée avec l'hôte** est `_4DPopXliff` (`Project/Sources/Methods/_4DPopXliff.4dm`,
+attributs `invisible` + `shared`). Elle est le `handler` du manifeste `Resources/4DPop.json` (`tools.method` = `editor`).
+Son code est exactement celui que demande le README de 4DPop pour un outil compatible :
+
+```4d
+#DECLARE() : 4D.Function
+return Formula(Formula from string($1))
+```
+
+`editor` et `EDITOR OPEN` **ne sont pas partagées** : l'hôte ne peut pas les appeler par leur nom. 4DPop ouvre l'éditeur
+ainsi (`Classes/_strip.4dm`) : `$widget.handler.call(Null; $method).call(Null; $widget)` avec `$method` = `"editor"`.
+`editor` (`#DECLARE($data : Object)`) se contente d'appeler `EDITOR OPEN`, qui lance le worker `$4DPop XLIFF Pro`
+(éventuellement l'assistant au premier lancement).
+
+AJUI_Alignment expose le même appel dans **`FlexDemo_xliffPro`** :
+
+1. **Menu Démo > Ouvrir XLIFF Pro** (`:xliff:fd_menu_xliffPro`) — ouvre l'éditeur si le composant est chargé.
+2. **On Startup** appelle `FlexDemo_xliffPro(True)`. Par défaut **l'éditeur ne s'ouvre pas tout seul** (`$autoOpenAtStartup:=False`
+   dans la méthode) : FlexDemo a déjà une fenêtre au démarrage, et XLIFF Pro peut afficher un assistant la première fois.
+   Pour l'ouvrir à chaque lancement du projet, passer `$autoOpenAtStartup` à `True`.
+3. Si le composant « 4DPop XLIFF Pro » n'est pas dans `COMPONENT LIST` (`docs/commands-legacy/component-list.md` ; le nom est
+   celui du manifeste / de `dependencies.json` et du `CFBundleName`), l'appel est ignoré au démarrage, et le menu affiche un
+   message (`fd_lbl_xliffMissing`). Une erreur pendant l'appel est absorbée (`ON ERR CALL` local, `FlexDemo_xliffPro_onErr`)
+   pour ne pas bloquer le démarrage. Si AJUI_Alignment est lui-même chargé comme composant, la méthode ne fait rien
+   (`Structure file#Structure file(*)`, `docs/commands-legacy/structure-file.md`) ; 4D n'exécute de toute façon pas le
+   On Startup d'un composant (`docs/Extensions/develop-components.md`).
+
+La barre d'outils 4DPop (icône « Xliff Pro ») est un autre chemin, indépendant : elle apparaît si le composant 4DPop est
+chargé **et** si l'option *Exécuter la méthode « Sur événement base hôte » des composants* est cochée dans les propriétés
+de la structure, page Sécurité (`docs/settings/security.md` ; désactivée par défaut). XLIFF Pro n'a pas lui-même de méthode
+base *On Host Database Event* : cette option sert à afficher la barre 4DPop, pas à ouvrir l'éditeur. La clé XML de ce réglage
+n'est pas documentée dans les fichiers du projet ; le cocher dans 4D si vous voulez la barre.
+
+Aucun de ces lancements (menu, On Startup, barre 4DPop, `EXECUTE METHOD("_4DPopXliff")`, enchaînement `.call`) n'a été exécuté
+dans 4D.
+
 ## Tests
 
 ```
@@ -397,6 +435,9 @@ page se recalcule pour un conteneur plus petit.
     avoir lancé un nouveau process), `Localized string` dans un composant, rendu des textes allemands et espagnols (plus longs ;
     le contrôle de longueur n'est qu'une estimation). Si les menus affichent `:xliff:fd_…`, 4D ne résout pas les références de
     `menus.json` dans ce contexte : remplacer ces titres par du texte littéral.
+11. **XLIFF Pro** : l'appel `FlexDemo_xliffPro` (menu et On Startup), `COMPONENT LIST` / le nom exact « 4DPop XLIFF Pro »,
+    `EXECUTE METHOD("_4DPopXliff")` sur une méthode partagée invisible, l'enchaînement `.call(Null; "editor").call(Null; {})`,
+    et l'option *Sur événement base hôte* pour la barre 4DPop, n'ont pas été exécutés dans 4D.
 
 ## Constat sur AJUI_flex
 
