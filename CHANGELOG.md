@@ -6,6 +6,7 @@ Rewrite on top of [AJUI_flex](https://github.com/minzirillo/AJUI_flex). See
 [the migration guide](docs/en/migration.md) for the breaking changes.
 
 Added
+- Documentation only: guide to reducing the built component's footprint (`docs/en/footprint-reduction.md`, `docs/fr/reduire-empreinte.md`): sized inventory, what the 4D v21 docs say and do not say (including that a compiled AJUI_Alignment cannot embed AJUI_flex: no sub-components), options A to D, how to measure. No code or file moved.
 - Réglage de la structure : option « Exécuter la méthode Sur événement base hôte des composants » activée (`execute_host_database_event`), pour la barre 4DPop avec l'icône XLIFF Pro.
 - `cs.alignment.Alignment` (`new`, `apply`, `refresh`, `item`) and `cs.AlignmentModel` (pure translation).
 - Optional properties: `gap`, `rowGap`, `columnGap`, `alignItems`, `alignContent`, `distribution` (container);

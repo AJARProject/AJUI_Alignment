@@ -116,6 +116,8 @@ Comment le comportement historique est conservé au-dessus du flexbox CSS :
 
 Voir le [guide de migration](docs/fr/migration.md) pour ce qui a changé.
 
+Pour alléger le composant généré, voir [Réduire l'empreinte](docs/fr/reduire-empreinte.md) (guide seulement, rien d'implémenté).
+
 ## Tests
 
 ```sh

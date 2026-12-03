@@ -115,6 +115,8 @@ How the historical behaviour is kept on top of CSS flexbox:
 
 See [Migration](docs/en/migration.md) for what changed.
 
+To reduce the size of the built component, see [Reducing the footprint](docs/en/footprint-reduction.md) (guide only, nothing implemented).
+
 ## Tests
 
 ```sh
