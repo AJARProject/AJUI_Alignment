@@ -11,6 +11,9 @@ contrôles pour chaque fonction de [AJUI_flex](https://github.com/minzirillo/AJU
 > est testée hors 4D (voir [Tests](#tests)) ; le formulaire (`form.4DForm`), les commandes `OBJECT SET …` et le rendu
 > ne le sont pas. Voir [Risques connus](#risques-connus).
 
+Pour découvrir les propriétés une par une, avec explications et valeurs prédéfinies, voir [FlexGuide](flexguide.md)
+(menu Démo > Guide Flexbox).
+
 ## Lancer
 
 Dans 4D v21, avec AJUI_flex déclaré dans `dependencies.json` (c'est déjà le cas), trois façons :
