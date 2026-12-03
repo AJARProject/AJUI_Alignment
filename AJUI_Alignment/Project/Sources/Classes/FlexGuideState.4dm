@@ -100,6 +100,45 @@ Function setLanguage($code : Text)
 Function languageCode() : Text
 	return This._menuValue(This.mLang)
 	
+	// Langue mémorisée (voir FlexGuide_prefsRead / FlexGuide_prefsWrite) : logique pure, testée hors 4D.
+	// resolveLanguage($stored; $system) : $stored = contenu lu dans le fichier de préférences ({language: "de"}, ou
+	// Null / autre chose si le fichier est absent ou illisible) ; $system = code à deux lettres de
+	// Get database localization(Current localization). Ordre : langue mémorisée si c'est l'une des 5 langues du menu,
+	// sinon langue du système si elle en fait partie, sinon "fr".
+Function resolveLanguage($stored : Variant; $system : Text) : Text
+	var $code : Text
+	If (Value type($stored)=Is object)
+		If (Value type($stored.language)=Is text)
+			$code:=Lowercase($stored.language)
+			If (This._isLanguage($code))
+				return $code
+			End if 
+		End if 
+	End if 
+	$code:=Lowercase($system)
+	If (This._isLanguage($code))
+		return $code
+	End if 
+	return "fr"
+	
+	// Vrai si $code est l'un des 5 codes du menu Langue (fr, en, it, de, es)
+Function _isLanguage($code : Text) : Boolean
+	var $k : Text
+	For each ($k; This.mLang.keys)
+		If ($k=$code)
+			return True
+		End if 
+	End for each 
+	return False
+	
+	// Texte JSON écrit dans le fichier de préférences pour la langue $code ("" si $code n'est pas l'une des 5 langues ; casse normalisée en minuscules).
+Function languagePreference($code : Text) : Text
+	var $c : Text:=Lowercase($code)  // les comparaisons 4D ignorent la casse : on écrit toujours le code en minuscules
+	If (Not(This._isLanguage($c)))
+		return ""
+	End if 
+	return JSON Stringify({language: $c})
+	
 	// ------------------------------------------------------------------------------------------------
 	// Construction des thèmes
 	// ------------------------------------------------------------------------------------------------

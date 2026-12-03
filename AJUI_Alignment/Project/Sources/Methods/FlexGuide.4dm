@@ -8,13 +8,24 @@
 // L'objet passé à DIALOG est une instance de cs.FlexGuideState : c'est lui que Form renvoie dans le formulaire.
 #DECLARE($inProcess : Boolean)
 
+var $state : cs.FlexGuideState
+var $system; $code : Text
+
 If (Count parameters=0)
 	var $pid : Integer:=New process(Current method name; 0; Current method name; True)
 	SHOW PROCESS($pid)
 	BRING TO FRONT($pid)
 Else 
 	FlexDemo_menuBar  // la barre de menus (avec le menu « Démo ») est propre à chaque process
+	$state:=cs.FlexGuideState.new()
+	// langue mémorisée (FlexGuide_prefsRead) : appliquée AVANT l'ouverture pour que le formulaire se charge déjà traduit ;
+	// fichier absent ou valeur invalide : langue de 4D (Get database localization), puis "fr" (resolveLanguage)
+	$system:=Lowercase(Substring(Get database localization(Current localization); 1; 2))
+	$code:=$state.resolveLanguage(FlexGuide_prefsRead(); $system)
+	If ($code#$system)
+		SET DATABASE LOCALIZATION($code; *)
+	End if 
 	var $win : Integer:=Open form window("FlexGuide"; Plain form window; Horizontally centered; At the top)
-	DIALOG("FlexGuide"; cs.FlexGuideState.new())
+	DIALOG("FlexGuide"; $state)
 	CLOSE WINDOW($win)
 End if 

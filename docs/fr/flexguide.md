@@ -13,18 +13,41 @@ Il complète `FlexDemo` (docs/fr/flexdemo.md), qui est un banc d'essai libre où
   `FlexGuide` (même schéma que `FlexDemo` : nouveau process, fenêtre redimensionnable 1100 × 640, minimum 900 × 600).
 - Dans la fenêtre : le menu **Thème** (ou les boutons ◄ ► ) choisit la propriété ; le menu **Valeur** change la valeur et
   AJUI_flex recalcule la mise en page. Le menu **Langue** (juste sous Valeur) propose les cinq langues, chacune nommée
-  dans sa langue (Français, English, Italiano, Deutsch, Español) ; la valeur initiale est la langue courante du composant
+  dans sa langue (Français, English, Italiano, Deutsch, Español) ; la valeur initiale est la **dernière langue choisie** (voir « Langue mémorisée »), à défaut la langue courante
   (`Get database localization(Current localization)`, puis `Form.setLanguage`, docs/commands-legacy/get-database-localization.md).
   Choisir une autre langue appelle `FlexGuide_language` : `SET DATABASE LOCALIZATION(code; *)` (le `*` limite le changement
   à ce composant, docs/commands-legacy/set-database-localization.md), puis une nouvelle fenêtre FlexGuide s'ouvre et
   l'ancienne se ferme (`CANCEL`). La commande ne traduit pas un formulaire déjà chargé, d'où la réouverture. Le thème et
-  la valeur en cours ne sont pas conservés (nouvelle instance de `cs.FlexGuideState`). Il n'y a pas d'entrée « Langue »
+  la valeur en cours ne sont pas conservés (nouvelle instance de `cs.FlexGuideState` ; les conserver serait possible, non fait). Il n'y a pas d'entrée « Langue »
   dans la barre de menus (menu Démo uniquement) : le choix se fait dans le formulaire.
   À droite, le conteneur gris contient des blocs colorés numérotés ; sous lui, `style : {…}` est le style passé à
   `cs.flex.FlexLayout.new(…)` et la ligne suivante le descripteur de l'item modifié (cadre rose). À gauche : l'équivalent
   CSS, ce que la valeur modifie, l'explication et le statut dans AJUI_flex.
 - La zone de démonstration suit la fenêtre dans les deux sens (agrandir **et** réduire) : redimensionnez pour voir wrap,
   grow, shrink, space-between… réagir.
+
+### Langue mémorisée
+
+Le choix du menu **Langue** est écrit dans un fichier JSON et réutilisé à la prochaine ouverture, y compris dans une
+session 4D suivante.
+
+- Fichier : `<dossier des préférences utilisateur>/AJUI_Alignment/FlexGuide.json`, contenu `{"language":"de"}`.
+  `fk user preferences folder` = « 4D folder that stores user preference files within the user home folder »
+  (docs/commands/folder.md). Selon la même page, depuis un composant la commande sans `*` renvoie toujours un objet Null et
+  le `*` donne le dossier de la base hôte ; la doc ne dit rien du `*` quand le code s'exécute dans la base elle-même.
+  `FlexGuide_prefsFile` essaie donc `Folder(fk user preferences folder)` d'abord, puis `Folder(fk user preferences folder; *)`
+  si le résultat est Null : le même code fonctionne en projet ouvert directement et en composant. Le dossier parent est créé
+  par `.create()` (docs/API/FolderClass.md), le fichier par `.setText()` (UTF-8 sans BOM, docs/API/FileClass.md).
+- Lecture (`FlexGuide_prefsRead`) : `exists`, `getText()`, `JSON Parse`, sous `Try` (docs/Concepts/error-handling.md) : aucune
+  boîte d'erreur ; fichier absent, illisible ou JSON invalide = `Null`.
+- Validation (`FlexGuideState.resolveLanguage`, pure) : langue mémorisée si c'est fr / en / it / de / es (casse ignorée) ;
+  sinon langue de 4D (`Get database localization(Current localization)`) si elle en fait partie ; sinon `fr`.
+- Application (`FlexGuide`, dans le nouveau process) : avant `Open form window`, `SET DATABASE LOCALIZATION(code; *)` si le
+  code retenu diffère de la langue courante, pour que le formulaire se charge déjà traduit. **Effet de bord** : cette
+  commande vaut pour toute la base (tous les process), donc ouvrir FlexGuide ramène aussi FlexDemo à la langue mémorisée du
+  guide ; FlexDemo ne mémorise rien.
+- Écriture (`FlexGuide_language`) : à chaque changement dans le menu, avant la réouverture ; erreurs d'écriture ignorées
+  (`Try`) : la langue vaut alors pour la session seulement. Pour oublier le choix : supprimer `FlexGuide.json`.
 
 ## 1. Inventaire des fonctionnalités d'AJUI_flex (par rapport au guide CSS-Tricks)
 
@@ -118,7 +141,7 @@ d'`apply()` (ici : *On Load*, *On Resize* et après chaque contrôle), pas en co
 | `Forms/FlexGuide/form.4DForm` (généré par `tools/gen_flexguide_form.py`) | 29 objets : colonne de gauche à position fixe, `fg_container` (grow / grow), 8 items, `fg_nested`, cadre `fg_selFrame`, textes JSON (grow / move) |
 | `Forms/FlexGuide/method.4dm` | On Load / On Resize → `FlexGuide_refresh` |
 | `Classes/FlexGuideState.4dm` | état et logique pure : thèmes, valeurs, `containerStyle()`, `layoutItems()`, `labels()` |
-| `Methods/FlexGuide.4dm` (partagée), `FlexGuide_refresh`, `FlexGuide_onControl`, `FlexGuide_language` | lancement, mise en page, contrôles, changement de langue |
+| `Methods/FlexGuide.4dm` (partagée), `FlexGuide_refresh`, `FlexGuide_onControl`, `FlexGuide_language`, `FlexGuide_prefsFile`, `FlexGuide_prefsRead`, `FlexGuide_prefsWrite` | lancement, mise en page, contrôles, changement de langue |
 | `Resources/<fr,en,it,de,es>.lproj/FlexGuide.xlf` | 51 chaînes × 5 langues (catalogue `tools/flexguide_strings.py`, généré par `tools/gen_xlf.py`) |
 | `tools/check_flexguide.py`, `tests/run_flexguide_tests.py` | vérificateur statique (formulaire, liaisons, traductions) et tests mini4d |
 
@@ -132,7 +155,7 @@ bord dépasse `windowMinWidth` / `windowMinHeight` est `grow` ou `move`. `tools/
 python3 tools/gen_flexguide_form.py && python3 tools/gen_xlf.py     # régénérer
 python3 tools/check_flexguide.py                                    # formulaire, liaisons, traductions
 export AJUI_FLEX_DIR=/chemin/vers/AJUI_flex PYTHONPATH=$AJUI_FLEX_DIR/tests
-python3 tests/run_flexguide_tests.py                                # 1838 contrôles (mini4d, vrai FlexEngine)
+python3 tests/run_flexguide_tests.py                                # 1923 contrôles (mini4d, vrai FlexEngine)
 python3 tests/run_flexdemo_tests.py && python3 tests/run_tests.py   # inchangés : 2771 contrôles ; 822/822
 ```
 
@@ -140,7 +163,7 @@ python3 tests/run_flexdemo_tests.py && python3 tests/run_tests.py   # inchangés
 `{values; index}`, rendu des blocs et des textes multilignes), le rendu réel et le redimensionnement, la barre de menus et
 l'entrée « Guide Flexbox », `FlexGuide` (nouveau process, `DIALOG`), la résolution des `:xliff:` et de `Localized string`
 dans les cinq langues, `FlexGuide_language` (`SET DATABASE LOCALIZATION`, `CANCEL`), le remplacement du contenu du menu
-des valeurs lors d'un changement de thème, et `OB Keys` (commande 4D documentée, `docs/commands-legacy/ob-keys.md`,
+des valeurs lors d'un changement de thème, les **E/S de la langue mémorisée** (`Folder`, `getText`, `setText`, `Try`, `JSON Parse` ; seule la validation pure est testée), l'emplacement réel du fichier, le comportement de `Folder(fk user preferences folder)` sans `*` dans la base et avec `*` en composant, et `OB Keys` (commande 4D documentée, `docs/commands-legacy/ob-keys.md`,
 ajoutée à mini4d par le test). Ni AJUI_flex 0.2.0 ni ce composant n'ont été exécutés dans 4D.
 
 ### Test manuel (dans 4D)
@@ -154,7 +177,11 @@ ajoutée à mini4d par le test). Ni AJUI_flex 0.2.0 ni ce composant n'ont été 
    conteneur et les blocs suivent dans les deux sens, plus de lignes quand la fenêtre est étroite. Même chose en hauteur
    (minimum 600).
 5. Thème `justifyContent` : parcourir les 6 valeurs ; `space-between` colle le premier et le dernier bloc aux bords.
-6. Dans le formulaire, le menu **Langue** est juste sous **Valeur** (pas en bas du panneau). Il affiche la langue
+6. Langue mémorisée : choisir Deutsch, fermer le guide, **quitter 4D**, relancer, rouvrir le guide : il s'ouvre directement en
+   allemand, le menu affiche Deutsch. Ouvrir `FlexGuide.json` (dossier des préférences utilisateur, sous-dossier
+   `AJUI_Alignment`) : `{"language":"de"}`. Remplacer le contenu par `pas du json`, puis `{"language":"xx"}`, puis supprimer le
+   fichier : à chaque fois le guide s'ouvre dans la langue de 4D (ou en français), sans erreur. Signaler le chemin réel.
+7. Dans le formulaire, le menu **Langue** est juste sous **Valeur** (pas en bas du panneau). Il affiche la langue
    courante. Choisir English, puis Italiano, Deutsch, Español : la fenêtre se rouvre traduite (titres, boutons,
    explications) ; le JSON et les noms de propriétés restent inchangés ; le guide revient au thème 1 (l'état n'est pas
    conservé). Signaler tout texte tronqué, toute clé `fg_…` affichée, ou un chevauchement avec Thème / Valeur.

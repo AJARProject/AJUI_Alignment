@@ -13,6 +13,7 @@ Else
 	SET DATABASE LOCALIZATION($code; *)
 End if 
 If (OK=1)
+	FlexGuide_prefsWrite($code)  // mémorise le choix ("auto" et les codes inconnus ne sont pas écrits) ; lu par FlexGuide dans le nouveau process
 	FlexGuide  // nouveau process : la fenêtre et son formulaire sont chargés avec la nouvelle langue
 	CANCEL  // ferme le dialogue courant (l'ancienne fenêtre)
 End if 

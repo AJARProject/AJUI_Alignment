@@ -110,11 +110,11 @@ for i, (n1, a) in enumerate(left_col):
         l2, t2, r2, b2 = b["left"], b["top"], b["left"] + b["width"], b["top"] + b["height"]
         if l1 < r2 and l2 < r1 and t1 < b2 and t2 < b1:
             err("%s chevauche %s ([%d,%d %d,%d] / [%d,%d %d,%d])" % (n1, n2, l1, t1, r1, b1, l2, t2, r2, b2))
-for f in ("FlexGuide", "FlexGuide_language", "FlexGuide_onControl", "FlexGuide_refresh"):
+for f in ("FlexGuide", "FlexGuide_prefsFile", "FlexGuide_prefsRead", "FlexGuide_prefsWrite", "FlexGuide_language", "FlexGuide_onControl", "FlexGuide_refresh"):
     if not os.path.isfile(os.path.join(SRC, "Methods", f + ".4dm")): err("méthode absente : " + f)
 launcher = open(os.path.join(SRC, "Methods", "FlexGuide.4dm"), encoding="utf-8").read()
 if '"shared":true' not in launcher.splitlines()[0]: err("FlexGuide doit être une méthode partagée (attributs : shared)")
-if 'Open form window("FlexGuide"; Plain form window' not in launcher or 'DIALOG("FlexGuide"; cs.FlexGuideState.new())' not in launcher: err("FlexGuide : ouverture de la fenêtre / DIALOG attendus")
+if 'Open form window("FlexGuide"; Plain form window' not in launcher or 'DIALOG("FlexGuide"; $state)' not in launcher or 'cs.FlexGuideState.new()' not in launcher: err("FlexGuide : ouverture de la fenêtre / DIALOG attendus")
 menus = json.loads(open(os.path.join(SRC, "menus.json"), encoding="utf-8-sig").read())
 mi = [i for m in menus["menus"] for i in m["items"] if i.get("method") == "FlexGuide"]
 if len(mi) != 1 or mi[0]["title"] != ":xliff:fg_menu_guide": err("menus.json : une entrée « Guide Flexbox » (:xliff:fg_menu_guide → méthode FlexGuide) attendue")
