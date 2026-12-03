@@ -15,6 +15,6 @@
 		<database>
 			<misc standard_xpath="false"/>
 		</database>
-		<general component_classStore_name="alignment"/>
+		<general component_classStore_name="alignment" execute_host_database_event="true"/>
 	</com.4d>
 </preferences>

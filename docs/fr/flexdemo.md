@@ -337,8 +337,9 @@ AJUI_Alignment expose le même appel dans **`FlexDemo_xliffPro`** :
 La barre d'outils 4DPop (icône « Xliff Pro ») est un autre chemin, indépendant : elle apparaît si le composant 4DPop est
 chargé **et** si l'option *Exécuter la méthode « Sur événement base hôte » des composants* est cochée dans les propriétés
 de la structure, page Sécurité (`docs/settings/security.md` ; désactivée par défaut). XLIFF Pro n'a pas lui-même de méthode
-base *On Host Database Event* : cette option sert à afficher la barre 4DPop, pas à ouvrir l'éditeur. La clé XML de ce réglage
-n'est pas documentée dans les fichiers du projet ; le cocher dans 4D si vous voulez la barre.
+base *On Host Database Event* : cette option sert à afficher la barre 4DPop, pas à ouvrir l'éditeur. Cette option est activée dans
+`Project/Sources/settings.4DSettings` (`<general execute_host_database_event="true"/>`, clé relevée dans le projet
+4DPop XLIFF Pro migré ; non documentée dans la doc 4D v21), donc elle est cochée d'office dans cette branche.
 
 Aucun de ces lancements (menu, On Startup, barre 4DPop, `EXECUTE METHOD("_4DPopXliff")`, enchaînement `.call`) n'a été exécuté
 dans 4D.

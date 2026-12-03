@@ -6,6 +6,7 @@ Rewrite on top of [AJUI_flex](https://github.com/minzirillo/AJUI_flex). See
 [the migration guide](docs/en/migration.md) for the breaking changes.
 
 Added
+- Réglage de la structure : option « Exécuter la méthode Sur événement base hôte des composants » activée (`execute_host_database_event`), pour la barre 4DPop avec l'icône XLIFF Pro.
 - `cs.alignment.Alignment` (`new`, `apply`, `refresh`, `item`) and `cs.AlignmentModel` (pure translation).
 - Optional properties: `gap`, `rowGap`, `columnGap`, `alignItems`, `alignContent`, `distribution` (container);
   `grow`, `shrink`, `basis`, `alignSelf`, `margin: "auto"` or object (item).
