@@ -144,11 +144,42 @@ else:
     if cont.get("sizingX") != "grow" or cont.get("sizingY") != "grow": err("fd_container doit être grow / grow")
     if mnw - cont["left"] - 10 < 200 or mnh - cont["top"] - 10 < 200: err("zone de démo trop petite à la taille minimale")
     for n, o in objs.items():
+        # décorations d'axe (ligne / flèche transversale) sont dans la zone de démo, juste à gauche du conteneur
+        if n in ("fd_axCrossLine", "fd_arrCross"):
+            continue
         if o["left"] + o["width"] <= cont["left"] and (o.get("sizingX") not in (None, "fixed") or o.get("sizingY") not in (None, "fixed")):
             err("%s : panneau de contrôles à largeur fixe attendu (sizing fixed)" % n)
         if o["left"] + o["width"] > cont["left"] and n.startswith("lbl_") and n.endswith("Json") and (o.get("sizingX"), o.get("sizingY")) != ("grow", "move"):
             err("%s : doit être grow / move" % n)
-    if "windowSizingX" in form and form.get("rightMargin", 0) > 10: err("rightMargin trop grand")
+    # Taille = Set Size (width/height), pas automatique : rightMargin/bottomMargin feraient calculer
+    # les limites à partir de tous les objets (docs/FormEditor/formEditor.md, properties_FormSize.md).
+    if "rightMargin" in form or "bottomMargin" in form:
+        err("pas de rightMargin / bottomMargin (Set Size) : ces clés basent les limites du formulaire sur les objets et bloquent la réduction")
+    if "formSizeAnchor" in form:
+        err("pas de formSizeAnchor : la taille du formulaire est Set Size (width / height), pas un objet")
+    # Un objet visible et stationnaire (sizingX/Y absent ou fixed, docs/FormObjects/properties_ResizingOptions.md)
+    # dont le bord dépasse le minimum de fenêtre empêche de réduire jusqu'à ce minimum (légendes / flèche d'axe
+    # à x=1240, ouverture 1250, min 900 : on pouvait agrandir, pas réduire en largeur).
+    for n, o in objs.items():
+        if o.get("visibility") == "hidden":
+            continue
+        right, bottom = o["left"] + o["width"], o["top"] + o["height"]
+        if right > mnw and o.get("sizingX", "fixed") not in ("grow", "move"):
+            err("%s : bord droit %d > windowMinWidth %d mais sizingX=%s (l'objet immobile bloque la réduction en largeur)" % (n, right, mnw, o.get("sizingX", "fixed")))
+        if bottom > mnh and o.get("sizingY", "fixed") not in ("grow", "move"):
+            err("%s : bord bas %d > windowMinHeight %d mais sizingY=%s (l'objet immobile bloque la réduction en hauteur)" % (n, bottom, mnh, o.get("sizingY", "fixed")))
+    # zone de démo : même comportement horizontal que le conteneur (grow), flèches calées au bord (move)
+    for n in ("lbl_axMain", "lbl_axCross", "lbl_axGap", "lbl_axPad", "hlp_legend", "fd_axMainLine"):
+        if objs[n].get("sizingX") != "grow":
+            err("%s : sizingX grow attendu (suit la largeur de la zone de démo)" % n)
+    if objs["fd_arrMain"].get("sizingX") != "move":
+        err("fd_arrMain : sizingX move attendu (reste au bord droit de la zone de démo)")
+    if objs["fd_padRect"].get("sizingX") != "grow" or objs["fd_padRect"].get("sizingY") != "grow":
+        err("fd_padRect : grow / grow attendu")
+    if objs["fd_axCrossLine"].get("sizingY") != "grow":
+        err("fd_axCrossLine : sizingY grow attendu")
+    if objs["fd_arrCross"].get("sizingY") != "move":
+        err("fd_arrCross : sizingY move attendu")
 fd = open(os.path.join(ROOT, "Methods", "FlexDemo.4dm"), encoding="utf-8").read()
 if "Fixed" in fd or "Open form window(\"FlexDemo\"; Plain form window" not in fd: err("FlexDemo : la fenêtre doit être de type Plain form window (redimensionnable)")
 print("%d objets, %d propriétés déclarées, %d fonctions" % (len(objs), len(props), len(funcs)))

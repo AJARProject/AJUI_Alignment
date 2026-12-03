@@ -377,33 +377,42 @@ et la liaison `Form.sMinH` etc. ne sont pas non plus testés dans 4D.
 
 ## Taille de la fenêtre (agrandir ET réduire)
 
-Retour de test : la fenêtre pouvait être agrandie mais pas réduite. Propriétés du formulaire utilisées
-(`docs/FormEditor/properties_WindowSize.md`, `properties_FormSize.md`, `properties_JSONref.md`) :
+Retour de test : la fenêtre pouvait être agrandie mais pas réduite en largeur (la hauteur était déjà correcte).
+Un premier correctif a baissé la taille d'ouverture (1250 × 720) et le minimum (900 × 660) ; le symptôme en largeur
+demeurait. Propriétés du formulaire (`docs/FormEditor/properties_WindowSize.md`, `properties_FormSize.md`,
+`properties_JSONref.md`, `docs/FormObjects/properties_ResizingOptions.md`, `docs/FormEditor/formEditor.md`) :
 
 | Propriété JSON | Valeur | Rôle |
 |---|---|---|
-| `width` / `height` | 1250 / 720 | taille du formulaire = taille d'ouverture (*Set Size*), avant : 1410 × 790 |
+| `width` / `height` | 1250 / 720 | taille du formulaire = taille d'ouverture (*Set Size*) |
 | `windowSizingX` / `windowSizingY` | `variable` | fenêtre redimensionnable (`fixed` la verrouillerait) |
-| `windowMinWidth` / `windowMinHeight` | 900 / 660 | limites de réduction, avant : 1050 / 700 |
+| `windowMinWidth` / `windowMinHeight` | 900 / 660 | limites de réduction |
 | `windowMaxWidth` / `windowMaxHeight` | 32767 / 32767 | explicites (comme dans les formulaires écrits par 4D) |
-| `rightMargin` / `bottomMargin` | 10 / 10 | marges ajoutées seulement en taille automatique |
+| `rightMargin` / `bottomMargin` | absents | pas de *Hor / Vert margin* : ces clés font calculer les limites à partir des objets |
 
 Dans `Methods/FlexDemo.4dm`, `Open form window("FlexDemo"; Plain form window; Horizontally centered; At the top)`
 (constantes de `docs/commands-legacy/open-form-window.md`) : la doc précise que la fenêtre est redimensionnable si les
 propriétés « Window Size » ne sont pas `fixed`.
 
-**Cause (probable, non reproduite : 4D indisponible ici).** Le formulaire s'ouvrait en 1410 × 790 avec un minimum de
-1050 × 700. Sur un écran plus petit que 1410 × 790 la fenêtre est ramenée à la taille de l'écran, très près du minimum
-(ou en dessous pour la hauteur) : on pouvait agrandir, presque pas réduire. Le minimum était aussi trop haut pour un
-portable. Aucun calcul de `FlexDemo_refresh` / `On Resize` ne refuse de réduire : la méthode relit la taille du
-conteneur (`OBJECT GET COORDINATES`) à chaque appel.
+**Cause (identifiée dans les sources ; le redimensionnement réel n'est pas exécutable ici).** Plusieurs objets de la
+zone de démo avaient le bord droit à 1230–1240 (largeur d'ouverture 1250) avec `sizingX` `fixed` ou omis (équivalent
+à *None* / stationnaire, `docs/FormObjects/properties_ResizingOptions.md`) : légendes `lbl_axMain` / `axCross` /
+`axGap` / `axPad`, `hlp_legend`, ligne d'axe `fd_axMainLine`, flèche `fd_arrMain`, cadre `fd_padRect`. Un objet
+immobile dont le bord droit dépasse `windowMinWidth` empêche de réduire la fenêtre jusqu'à ce minimum. La hauteur
+fonctionnait déjà : les textes JSON du bas ont `sizingY: "move"`, et les objets fixes de la colonne gauche s'arrêtent
+à 658, juste sous `windowMinHeight` 660. En plus, `rightMargin` / `bottomMargin` (10) étaient présents. La doc
+(*formEditor.md*, options d'affichage / limites) : *Size Based on*, *Hor margin* et *Vert margin* « affect the form's
+limits. When using these settings, the limits are based on the objects in the form. » *Automatic Size*
+(`properties_FormSize.md`) = boîte englobante des objets + marges. Objets fixes à 1240 + marge 10 = 1250, soit la
+largeur d'ouverture : on pouvait agrandir (max 32767), pas réduire, malgré `windowMinWidth` 900.
 
-**Disposition.** Panneaux de contrôles (colonnes à gauche, x < 640) : largeur et position fixes (`sizingX` / `sizingY`
-`fixed`). Zone de démo : `fd_container` en `grow` / `grow` (600 × 480 à l'ouverture, ≥ 250 px de large au minimum) ;
-textes JSON du bas en `grow` / `move` ; légendes empilées (largeur 600) pour tenir dans la fenêtre d'ouverture. Axes,
-bandes de gap, cadre de padding et cadre de sélection sont replacés à chaque `On Resize`.
-`tools/check_flexdemo_form.py` et `tests/run_flexdemo_tests.py` (section 9) vérifient ces propriétés et que la mise en
-page se recalcule pour un conteneur plus petit.
+**Correctif.** *Set Size* uniquement (`width` / `height`, sans marges ni `formSizeAnchor`). Zone de démo : légendes,
+ligne d'axe principale et `fd_padRect` en `sizingX: "grow"` ; flèche d'axe principale en `sizingX: "move"` ;
+`fd_padRect` et ligne d'axe transversale en `sizingY: "grow"` ; flèche transversale en `sizingY: "move"`.
+`fd_container` reste `grow` / `grow`. `FlexDemo_refresh` / `FlexDemo_place` relisent la taille actuelle du
+conteneur (`OBJECT GET COORDINATES`) à chaque `On Resize`, dans les deux sens, et recalculent le layout et les
+annotations. `tools/check_flexdemo_form.py` et `tests/run_flexdemo_tests.py` (section 9) encodent la règle : aucun
+objet visible avec un bord au-delà du minimum de fenêtre ne doit rester `fixed`, et les marges sont absentes.
 
 ## Risques connus
 
@@ -427,9 +436,11 @@ page se recalcule pour un conteneur plus petit.
    si 4D refuse le fichier, recréer le menu « Démo » dans l'éditeur de menus (entrées → méthodes `FlexDemo`,
    `launch_flexboxFormTest`). La fenêtre FlexDemo lancée par *On Startup* peut apparaître derrière d'autres fenêtres
    (`SHOW PROCESS` / `BRING TO FRONT` sont appelés).
-8. **Redimensionnement** : la réduction jusqu'à 900 × 660 n'est pas testée dans 4D ; à ce minimum la zone de démo
-   est étroite, certains textes (légendes, JSON) sont tronqués ; si la fenêtre ne se réduit toujours pas, vérifier
-   *Fixed Width / Fixed Height* et les valeurs *Minimum Width / Height* dans l'éditeur de formulaire.
+8. **Redimensionnement** : le comportement réel (agrandir puis réduire en largeur jusqu'à 900, et en hauteur jusqu'à
+   660) n'est pas exécutable ici. À la taille minimale la zone de démo est étroite et certains textes (légendes, JSON)
+   peuvent être tronqués. Si la fenêtre ne se réduit toujours pas en largeur, vérifier dans l'éditeur de formulaire
+   l'absence de *Hor margin* / *Vert margin*, que *Size based on* n'est pas *Automatic size*, et qu'aucun objet
+   visible à droite de 900 px n'est en *Fixed* horizontalement.
 9. **Pointes de flèche** : caractères Unicode (► ◄ ▼ ▲), rendu dépendant de la police.
 10. **Langues** : jamais exécutées dans 4D — résolution des `:xliff:clé` du formulaire, des bulles d'aide, du titre de fenêtre et
     des titres de menu, choix de la langue (système / `SET DATABASE LOCALIZATION(…; *)`), `FlexDemo_language` (`CANCEL` après

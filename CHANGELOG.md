@@ -34,6 +34,7 @@ Removed
   into the definition.
 
 Fixed
+- FlexDemo could still not shrink in width after the opening-size fix (1250 × 720, min 900 × 660): visible demo-zone objects (`lbl_ax*`, `hlp_legend`, `fd_axMainLine`, `fd_arrMain`, `fd_padRect`) had a right edge at 1230–1240 with `sizingX` fixed or omitted, and `rightMargin` / `bottomMargin` made 4D compute form limits from all objects (Automatic Size + margins = 1250, the opening width). Height already worked (`lbl_*Json` are `move` vertically; left-column objects end at 658, under `windowMinHeight` 660). Demo-zone objects now use `grow` / `move`; margins are omitted (Set Size only). Encoded in `tools/check_flexdemo_form.py` and `tests/run_flexdemo_tests.py` (section 9). Real window resize not run in 4D.
 - Wrapped lines with different left and right margins (the original advanced by `marginLeft` twice).
 - Typos in `4D_Flex_Alignment_PROTO.json` (`heigh`, `maxHeigh`, `minHeigh`).
 

@@ -9,8 +9,6 @@
 	"windowMinHeight": 660,
 	"windowMaxWidth": 32767,
 	"windowMaxHeight": 32767,
-	"rightMargin": 10,
-	"bottomMargin": 10,
 	"events": [
 		"onLoad",
 		"onResize"
@@ -1362,7 +1360,7 @@
 					"stroke": "#1565C0",
 					"fontSize": 12,
 					"textAlign": "left",
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed",
 					"fontWeight": "bold"
 				},
@@ -1381,7 +1379,7 @@
 					"stroke": "#E65100",
 					"fontSize": 12,
 					"textAlign": "left",
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed",
 					"fontWeight": "bold"
 				},
@@ -1400,7 +1398,7 @@
 					"stroke": "#C62828",
 					"fontSize": 11,
 					"textAlign": "left",
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed"
 				},
 				"lbl_axPad": {
@@ -1418,7 +1416,7 @@
 					"stroke": "#2E7D32",
 					"fontSize": 11,
 					"textAlign": "left",
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed"
 				},
 				"hlp_legend": {
@@ -1430,7 +1428,7 @@
 					"height": 26,
 					"stroke": "#666666",
 					"fontSize": 11,
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed"
 				},
 				"fd_container": {
@@ -1466,7 +1464,9 @@
 					"fill": "transparent",
 					"stroke": "#2E7D32",
 					"strokeWidth": 1,
-					"strokeDashArray": "4 3"
+					"strokeDashArray": "4 3",
+					"sizingX": "grow",
+					"sizingY": "grow"
 				},
 				"fd_gapM_1": {
 					"type": "rectangle",
@@ -1898,7 +1898,7 @@
 					"height": 1,
 					"stroke": "#1565C0",
 					"strokeWidth": 3,
-					"sizingX": "fixed",
+					"sizingX": "grow",
 					"sizingY": "fixed"
 				},
 				"fd_axCrossLine": {
@@ -1910,7 +1910,7 @@
 					"stroke": "#E65100",
 					"strokeWidth": 3,
 					"sizingX": "fixed",
-					"sizingY": "fixed"
+					"sizingY": "grow"
 				},
 				"fd_arrMain": {
 					"type": "input",
@@ -1927,7 +1927,7 @@
 					"stroke": "#1565C0",
 					"fontSize": 11,
 					"textAlign": "center",
-					"sizingX": "fixed",
+					"sizingX": "move",
 					"sizingY": "fixed"
 				},
 				"fd_arrCross": {
@@ -1946,7 +1946,7 @@
 					"fontSize": 11,
 					"textAlign": "center",
 					"sizingX": "fixed",
-					"sizingY": "fixed"
+					"sizingY": "move"
 				},
 				"fd_limMin": {
 					"type": "line",

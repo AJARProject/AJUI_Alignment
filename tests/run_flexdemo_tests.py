@@ -463,7 +463,19 @@ check(frm["windowMinWidth"] < frm["width"] <= frm["windowMaxWidth"] and frm["win
 check(frm["width"] <= 1280 and frm["height"] <= 800, "taille d'ouverture compatible avec un écran 1280 × 800")
 _o = frm["pages"][1]["objects"]
 check(_o["fd_container"]["sizingX"] == "grow" and _o["fd_container"]["sizingY"] == "grow", "le conteneur suit la fenêtre")
+check("rightMargin" not in frm and "bottomMargin" not in frm and "formSizeAnchor" not in frm, "Set Size (width/height), pas de limites calculées sur les objets")
 check(frm["windowMinWidth"] - _o["fd_container"]["left"] - 10 >= 200, "zone de démo >= 200 px à la largeur minimale")
+mnw, mnh = frm["windowMinWidth"], frm["windowMinHeight"]
+_block = [(n, o) for n, o in _o.items() if o.get("visibility") != "hidden" and o["left"] + o["width"] > mnw and o.get("sizingX", "fixed") not in ("grow", "move")]
+check(not _block, "aucun objet fixe ne dépasse windowMinWidth (bloque la réduction en largeur) : %r" % [(n, _o[n]["left"]+_o[n]["width"], _o[n].get("sizingX")) for n, o in _block])
+_blockH = [(n, o) for n, o in _o.items() if o.get("visibility") != "hidden" and o["top"] + o["height"] > mnh and o.get("sizingY", "fixed") not in ("grow", "move")]
+check(not _blockH, "aucun objet fixe ne dépasse windowMinHeight (bloque la réduction en hauteur) : %r" % [(n, _o[n]["top"]+_o[n]["height"], _o[n].get("sizingY")) for n, o in _blockH])
+for _n in ("lbl_axMain", "lbl_axCross", "lbl_axGap", "lbl_axPad", "hlp_legend", "fd_axMainLine"):
+    check(_o[_n].get("sizingX") == "grow", "%s : sizingX grow (largeur de la zone de démo)" % _n)
+check(_o["fd_arrMain"].get("sizingX") == "move", "fd_arrMain : sizingX move (bord droit de la zone de démo)")
+check(_o["fd_padRect"].get("sizingX") == "grow" and _o["fd_padRect"].get("sizingY") == "grow", "fd_padRect : grow / grow")
+check(_o["fd_axCrossLine"].get("sizingY") == "grow", "fd_axCrossLine : sizingY grow")
+check(_o["fd_arrCross"].get("sizingY") == "move", "fd_arrCross : sizingY move (bord bas de la zone de démo)")
 check(all((o["left"] + o["width"]) <= frm["width"] and (o["top"] + o["height"]) <= frm["height"] for o in _o.values()), "tous les objets tiennent dans la fenêtre d'ouverture")
 check('Open form window("FlexDemo"; Plain form window' in open(os.path.join(ROOT, "Methods", "FlexDemo.4dm"), encoding="utf-8").read(), "fenêtre Plain form window")
 # On Resize : le calcul de mise en page lit la taille ACTUELLE du conteneur (un conteneur plus petit donne une mise en page plus petite)

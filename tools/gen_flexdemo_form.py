@@ -21,9 +21,9 @@ def add(name, **kw):
     assert name not in objs, name
     objs[name] = kw
 
-def label(name, text, x, y, w, h=18, color="#333333", bold=False, size=12):
+def label(name, text, x, y, w, h=18, color="#333333", bold=False, size=12, sizingX="fixed", sizingY="fixed"):
     d = dict(type="text", text=text, left=x, top=y, width=w, height=h, stroke=color, fontSize=size,
-             sizingX="fixed", sizingY="fixed")
+             sizingX=sizingX, sizingY=sizingY)
     if bold: d["fontWeight"] = "bold"
     add(name, **d)
 
@@ -124,19 +124,20 @@ check("fd_widthPct", "sWidthPct", T("fd_chk_widthPct"), B, 604, 130, T("fd_tip_w
 check("fd_heightPct", "sHeightPct", T("fd_chk_heightPct"), B + 140, 604, 130, T("fd_tip_heightPct"))
 
 # ---- zone de droite : légende, conteneur, annotations, items ----------------------------------------
-# légendes empilées (largeur 600 au plus : elles restent dans la fenêtre à la taille d'ouverture)
-dyn("lbl_axMain", "Form.lbl.axMain", CL, 2, CW, 17, color="#1565C0", bold=True)
-dyn("lbl_axCross", "Form.lbl.axCross", CL, 19, CW, 17, color="#E65100", bold=True)
-dyn("lbl_axGap", "Form.lbl.axGap", CL, 36, CW, 17, color="#C62828", size=11)
-dyn("lbl_axPad", "Form.lbl.axPad", CL, 53, CW, 17, color="#2E7D32", size=11)
-label("hlp_legend", T("fd_hlp_legend"), CL, 72, CW, 26, size=11, color="#666666")
+# légendes empilées, même largeur que le conteneur : sizingX grow pour qu'elles se réduisent avec la fenêtre
+# (sinon sizingX fixed + bord droit à 1240, près de la largeur d'ouverture 1250, bloque la réduction en largeur)
+dyn("lbl_axMain", "Form.lbl.axMain", CL, 2, CW, 17, color="#1565C0", bold=True, sizingX="grow")
+dyn("lbl_axCross", "Form.lbl.axCross", CL, 19, CW, 17, color="#E65100", bold=True, sizingX="grow")
+dyn("lbl_axGap", "Form.lbl.axGap", CL, 36, CW, 17, color="#C62828", size=11, sizingX="grow")
+dyn("lbl_axPad", "Form.lbl.axPad", CL, 53, CW, 17, color="#2E7D32", size=11, sizingX="grow")
+label("hlp_legend", T("fd_hlp_legend"), CL, 72, CW, 26, size=11, color="#666666", sizingX="grow")
 
 add("fd_container", type="rectangle", left=CL, top=CT, width=CW, height=CH, sizingX="grow", sizingY="grow",
     fill="#F4F6F8", stroke="#90A4AE", strokeWidth=1)
 add("fd_nested", type="rectangle", left=CL + 20, top=CT + 20, width=120, height=120, fill="#FFF8E1", stroke="#FF8F00",
     strokeWidth=1, strokeDashArray="4 3", visibility="hidden")
 add("fd_padRect", type="rectangle", left=CL + 10, top=CT + 10, width=CW - 20, height=CH - 20, fill="transparent",
-    stroke="#2E7D32", strokeWidth=1, strokeDashArray="4 3")
+    stroke="#2E7D32", strokeWidth=1, strokeDashArray="4 3", sizingX="grow", sizingY="grow")
 for k in range(1, 12):
     add("fd_gapM_%d" % k, type="rectangle", left=CL, top=CT, width=8, height=20, fill="#FFB3B3", stroke="#E57373", strokeWidth=1, visibility="hidden")
 for k in range(1, 12):
@@ -145,10 +146,10 @@ COLORS = ["#90CAF9", "#A5D6A7", "#FFCC80", "#CE93D8", "#EF9A9A", "#80DEEA", "#E6
 for i in range(1, 13):
     add("fd_item_%d" % i, type="text", text=str(i), textAlign="center", fontSize=13, fontWeight="bold", stroke="#212121",
         fill=COLORS[i - 1], left=CL + 10, top=CT + 10 + (i - 1) * 4, width=60, height=30, sizingX="fixed", sizingY="fixed")
-add("fd_axMainLine", type="line", left=CL, top=CT - 8, width=CW, height=1, stroke="#1565C0", strokeWidth=3, sizingX="fixed", sizingY="fixed")
-add("fd_axCrossLine", type="line", left=CL - 8, top=CT, width=1, height=CH, stroke="#E65100", strokeWidth=3, sizingX="fixed", sizingY="fixed")
-dyn("fd_arrMain", "Form.lbl.arrMain", CL + CW - 14, CT - 15, 14, 14, color="#1565C0", size=11, align="center")
-dyn("fd_arrCross", "Form.lbl.arrCross", CL - 15, CT + CH - 14, 14, 14, color="#E65100", size=11, align="center")
+add("fd_axMainLine", type="line", left=CL, top=CT - 8, width=CW, height=1, stroke="#1565C0", strokeWidth=3, sizingX="grow", sizingY="fixed")
+add("fd_axCrossLine", type="line", left=CL - 8, top=CT, width=1, height=CH, stroke="#E65100", strokeWidth=3, sizingX="fixed", sizingY="grow")
+dyn("fd_arrMain", "Form.lbl.arrMain", CL + CW - 14, CT - 15, 14, 14, color="#1565C0", size=11, align="center", sizingX="move")
+dyn("fd_arrCross", "Form.lbl.arrCross", CL - 15, CT + CH - 14, 14, 14, color="#E65100", size=11, align="center", sizingY="move")
 add("fd_limMin", type="line", left=CL, top=CT, width=40, height=1, stroke="#00897B", strokeWidth=3, sizingX="fixed", sizingY="fixed", visibility="hidden")
 add("fd_limMax", type="line", left=CL, top=CT, width=40, height=1, stroke="#6A1B9A", strokeWidth=3, sizingX="fixed", sizingY="fixed", visibility="hidden")
 add("fd_selFrame", type="rectangle", left=CL + 8, top=CT + 8, width=64, height=34, fill="transparent", stroke="#D81B60", strokeWidth=3)
@@ -167,8 +168,10 @@ form = {
     "windowMinHeight": MIN_H,
     "windowMaxWidth": 32767,
     "windowMaxHeight": 32767,
-    "rightMargin": 10,
-    "bottomMargin": 10,
+    # Pas de rightMargin / bottomMargin : avec ces clés, 4D calcule les limites du formulaire
+    # à partir de tous les objets + marges (taille automatique, docs/FormEditor/formEditor.md,
+    # docs/FormEditor/properties_FormSize.md). Des objets fixes au bord droit bloquent alors
+    # la réduction en largeur. Ici : Set Size (width / height) + windowMin*.
     "events": ["onLoad", "onResize"],
     "method": "method.4dm",
     "pageFormat": {"paperName": "A4", "paperWidth": "842pt", "paperHeight": "595pt"},
