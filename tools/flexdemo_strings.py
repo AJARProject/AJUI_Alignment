@@ -18,6 +18,8 @@ ROWS = [
     ("fd_win_title", "Form", "AJUI_Alignment — FlexDemo", "AJUI_Alignment — FlexDemo", "AJUI_Alignment — FlexDemo", "AJUI_Alignment — FlexDemo", "AJUI_Alignment — FlexDemo"),
     ("fd_menu_demo", "Menus", "Démo", "Demo", "Demo", "Demo", "Demo"),
     ("fd_menu_testForm", "Menus", "Formulaire de test", "Test form", "Modulo di prova", "Testformular", "Formulario de prueba"),
+    ("fd_menu_xliffPro", "Menus", "Ouvrir XLIFF Pro", "Open XLIFF Pro", "Apri XLIFF Pro", "XLIFF Pro öffnen", "Abrir XLIFF Pro"),
+    ("fd_lbl_xliffMissing", "Messages", "Le composant « 4DPop XLIFF Pro » n'est pas chargé. Vérifiez dependencies.json et relancez le projet.", "The “4DPop XLIFF Pro” component is not loaded. Check dependencies.json and reopen the project.", "Il componente “4DPop XLIFF Pro” non è caricato. Controllare dependencies.json e riaprire il progetto.", "Die Komponente „4DPop XLIFF Pro“ ist nicht geladen. Prüfen Sie dependencies.json und öffnen Sie das Projekt erneut.", "El componente «4DPop XLIFF Pro» no está cargado. Compruebe dependencies.json y vuelva a abrir el proyecto."),
 
     # ---- titres de section ------------------------------------------------------------------------
     ("fd_sec_container", "Form", "CONTENEUR (style)", "CONTAINER (style)", "CONTENITORE (style)", "CONTAINER (style)", "CONTENEDOR (style)"),

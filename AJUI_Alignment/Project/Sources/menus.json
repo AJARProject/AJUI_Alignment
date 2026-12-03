@@ -115,6 +115,10 @@
 				{
 					"title": ":xliff:fd_menu_testForm",
 					"method": "launch_flexboxFormTest"
+				},
+				{
+					"title": ":xliff:fd_menu_xliffPro",
+					"method": "FlexDemo_xliffPro"
 				}
 			]
 		}
